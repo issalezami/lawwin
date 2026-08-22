@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e120a">
+<meta name="description" content="مِلْك عُمان — لعبة مونوبولي بمدن ومعالم عُمانية، العب أونلاين مع أصدقائك أو ضد الكمبيوتر">
+<title>مِلْك عُمان — لعبة المدن العُمانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='19' font-size='19'>🗡️</text></svg>">
+</head>
+<body>
+
+<!-- ══════════ شاشة البداية ══════════ -->
+<section class="screen show" id="screen-title">
+  <div class="title-wrap">
+    <div class="title-deco" id="title-deco" aria-hidden="true"></div>
+    <h1 class="game-title title-gold">مِلْك عُمان</h1>
+    <p class="game-sub">لعبة المدن والقلاع العُمانية — اشترِ، ابنِ، وسُد الطريق على خصومك</p>
+    <div class="title-menu">
+      <button class="btn xl" id="btn-play-local">العب على هذا الجهاز</button>
+      <button class="btn xl ghost" id="btn-play-online">العب أونلاين</button>
+      <button class="btn ghost" id="btn-rules">كيف تُلعب؟</button>
+    </div>
+    <div class="sound-toggles">
+      <button class="btn small ghost" id="btn-music" aria-pressed="false">🎵 الموسيقى</button>
+      <button class="btn small ghost" id="btn-sfx" aria-pressed="true">🔊 المؤثرات</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ إعداد اللعب المحلي ══════════ -->
+<section class="screen" id="screen-local">
+  <div class="panel setup-panel">
+    <h2 class="panel-title title-gold">لاعبو المباراة</h2>
+    <div class="seat-list" id="local-seats"></div>
+    <button class="btn small ghost" id="btn-add-seat">＋ أضف لاعبًا</button>
+    <div class="setup-row">
+      <label for="local-length">طول المباراة</label>
+      <select id="local-length">
+        <option value="0" selected>حتى يبقى لاعب واحد</option>
+        <option value="80">قصيرة — ٨٠ دورًا ثم الأثرى يفوز</option>
+        <option value="160">متوسطة — ١٦٠ دورًا</option>
+      </select>
+    </div>
+    <div class="setup-actions">
+      <button class="btn ghost" data-back>رجوع</button>
+      <button class="btn" id="btn-start-local">ابدأ المباراة</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ اللعب أونلاين ══════════ -->
+<section class="screen" id="screen-online">
+  <div class="online-grid">
+    <div class="panel online-card">
+      <h2 class="panel-title title-gold">أنشئ غرفة</h2>
+      <p class="hint">ستحصل على رمز من ٦ حروف، أرسله لأصدقائك لينضموا.</p>
+      <label for="host-name">اسمك</label>
+      <input type="text" id="host-name" maxlength="16" placeholder="مثال: سالم">
+      <label for="host-length">طول المباراة</label>
+      <select id="host-length">
+        <option value="0" selected>حتى يبقى لاعب واحد</option>
+        <option value="80">قصيرة — ٨٠ دورًا</option>
+        <option value="160">متوسطة — ١٦٠ دورًا</option>
+      </select>
+      <button class="btn wide" id="btn-create-room">أنشئ الغرفة</button>
+    </div>
+    <div class="panel online-card">
+      <h2 class="panel-title title-gold">انضم إلى غرفة</h2>
+      <p class="hint">أدخل رمز الغرفة الذي وصلك من المضيف.</p>
+      <label for="guest-name">اسمك</label>
+      <input type="text" id="guest-name" maxlength="16" placeholder="مثال: خالد">
+      <label for="room-code">رمز الغرفة</label>
+      <input type="text" id="room-code" maxlength="6" placeholder="ABC123" class="code-input">
+      <button class="btn wide" id="btn-join-room">انضم</button>
+    </div>
+  </div>
+  <button class="btn ghost" data-back>رجوع</button>
+</section>
+
+<!-- ══════════ غرفة الانتظار ══════════ -->
+<section class="screen" id="screen-lobby">
+  <div class="panel setup-panel">
+    <h2 class="panel-title title-gold">غرفة الانتظار</h2>
+    <div class="room-code-box">
+      <span>رمز الغرفة</span>
+      <b id="lobby-code">------</b>
+      <button class="btn small ghost" id="btn-copy-code">نسخ الرابط</button>
+    </div>
+    <div class="seat-list" id="lobby-seats"></div>
+    <div class="lobby-host-tools" id="lobby-host-tools" hidden>
+      <button class="btn small ghost" data-bot="easy">＋ بوت سهل</button>
+      <button class="btn small ghost" data-bot="normal">＋ بوت متوسط</button>
+      <button class="btn small ghost" data-bot="hard">＋ بوت صعب</button>
+    </div>
+    <p class="hint" id="lobby-hint">بانتظار انضمام اللاعبين…</p>
+    <div class="setup-actions">
+      <button class="btn ghost" id="btn-leave-room">مغادرة</button>
+      <button class="btn" id="btn-start-online" hidden>ابدأ المباراة</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ شاشة اللعب ══════════ -->
+<section class="screen" id="screen-game">
+  <header class="topbar">
+    <button class="btn small ghost" id="btn-quit">↩ خروج</button>
+    <div class="turn-banner" id="turn-banner">—</div>
+    <div class="topbar-tools">
+      <button class="btn small ghost" id="btn-tilt" title="تبديل المنظور">⤢ المنظور</button>
+      <button class="btn small ghost" id="btn-music-2" aria-pressed="false">🎵</button>
+      <button class="btn small ghost" id="btn-sfx-2" aria-pressed="true">🔊</button>
+      <button class="btn small ghost" id="btn-rules-2">؟</button>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <div class="stage" id="stage">
+      <div class="board" id="board">
+        <div class="board-face" id="board-face">
+          <div class="pawn-layer" id="pawn-layer"></div>
+          <div class="board-center">
+            <div class="center-art" id="center-art" aria-hidden="true"></div>
+            <div class="center-plate">
+              <div class="center-logo title-gold">مِلْك عُمان</div>
+              <div class="dice-tray" id="dice-tray"></div>
+              <div class="center-sub" id="center-sub">ارمِ النرد</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <div class="players" id="players"></div>
+      <div class="action-bar" id="action-bar"></div>
+      <div class="side-tabs">
+        <button class="tab active" data-tab="log">السجل</button>
+        <button class="tab" data-tab="assets">أملاكي</button>
+        <button class="tab" data-tab="chat" id="tab-chat" hidden>الدردشة</button>
+      </div>
+      <div class="tab-panel active" id="panel-log"><ul class="log" id="log"></ul></div>
+      <div class="tab-panel" id="panel-assets"></div>
+      <div class="tab-panel" id="panel-chat">
+        <ul class="log" id="chat-log"></ul>
+        <form class="chat-form" id="chat-form">
+          <input type="text" id="chat-input" maxlength="200" placeholder="اكتب رسالة…">
+          <button class="btn small" type="submit">إرسال</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<!-- ══════════ نوافذ ══════════ -->
+<div class="modal-root" id="modal-root" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal panel" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="card-flash" id="card-flash" hidden></div>
+<div class="toast-stack" id="toasts"></div>
+<canvas class="fx-canvas" id="fx"></canvas>
+
+<script type="module" src="js/main.js"></script>
+<noscript><p style="padding:2rem;text-align:center">هذه اللعبة تحتاج تفعيل JavaScript.</p></noscript>
+</body>
+</html>

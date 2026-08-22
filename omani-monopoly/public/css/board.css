@@ -1,0 +1,275 @@
+/* ═══ اللوح ثلاثي الأبعاد ═══
+   الهندسة بالنِّسب: اللوح مربع 12.24 وحدة (زاويتان 1.62 + تسع خانات 1)،
+   وكل خانة موضوعة بالنسبة المئوية حتى تتطابق مع مواقع القطع تمامًا. */
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: block;
+  perspective: 1600px;
+  perspective-origin: 50% 46%;
+  overflow: hidden;
+}
+
+.board {
+  --tilt: 34deg;
+  --scale: 1;
+  --shiftY: 0px;
+  --size: 820px;
+  width: var(--size);
+  height: var(--size);
+  /* توسيط مطلق: صندوق اللوح أكبر من المسرح على الشاشات الصغيرة،
+     وتوسيط الشبكة يقصّه من جهة واحدة في الاتجاه من اليمين لليسار */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) translateY(var(--shiftY, 0px)) scale(var(--scale)) rotateX(var(--tilt));
+  transition: transform .55s cubic-bezier(.3, .9, .3, 1);
+}
+.board.flat { --tilt: 0deg; }
+
+/* سطح اللوح: لبّاد أخضر داخل إطار خشبي مذهّب */
+.board-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 44%, var(--felt-lit) 0%, var(--felt) 58%, #0b1f17 100%);
+  border: 14px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 90px rgba(0, 0, 0, .72),
+    inset 0 0 0 2px rgba(246, 211, 101, .32);
+  transform-style: preserve-3d;
+}
+
+/* الإطار الخشبي المذهّب حول اللوح */
+.board::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 30px;
+  background: var(--wood-grain);
+  box-shadow:
+    0 0 0 3px var(--gold-600),
+    inset 0 0 0 3px rgba(246, 211, 101, .5),
+    var(--shadow-deep);
+  transform: translateZ(-14px);
+}
+/* سماكة اللوح */
+.board::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 30px;
+  background: linear-gradient(#5a3a1c, #2a1a0e 60%, #120a05);
+  transform: translateZ(-30px);
+  filter: blur(.4px);
+}
+
+/* ═══ الخانات ═══ */
+
+.cell {
+  position: absolute;
+  background: linear-gradient(#fdf6e3, #efe0bd);
+  color: #2a1a0e;
+  border: 1px solid rgba(42, 26, 14, .55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  transition: filter .18s ease, box-shadow .18s ease;
+}
+.cell:hover { filter: brightness(1.09) saturate(1.05); box-shadow: 0 0 0 2px var(--gold-300); z-index: 5; }
+.cell.corner { background: linear-gradient(140deg, #fdf6e3, #e7d3a6); }
+.cell.active { box-shadow: 0 0 0 3px var(--gold-300), 0 0 22px rgba(246, 211, 101, .75); z-index: 6; }
+
+/* النصوص تبقى قائمة في كل الأضلاع — أوضح بكثير مع الميل ثلاثي الأبعاد */
+.cell .inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 2px;
+  text-align: center;
+  gap: 1px;
+  min-height: 0;
+}
+
+.cell .name {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.1px;
+  max-width: 100%;
+  word-break: break-word;
+}
+.cell.corner .name { font-size: 12px; }
+.cell .price { font-size: 9.5px; font-weight: 600; opacity: .78; direction: rtl; }
+.cell .ico { width: 17px; height: 17px; opacity: .82; }
+.cell.corner .ico { width: 30px; height: 30px; opacity: .9; }
+
+/* شريط لون المجموعة على الحافة الداخلية */
+.cell .band {
+  height: 20%;
+  min-height: 13px;
+  width: 100%;
+  border-bottom: 1px solid rgba(42, 26, 14, .55);
+  background: var(--band, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.cell[data-side="top"] .band { order: 2; border-bottom: 0; border-top: 1px solid rgba(42, 26, 14, .55); }
+.cell[data-side="left"] .band,
+.cell[data-side="right"] .band { position: absolute; height: 100%; width: 20%; min-width: 13px; border: 0; flex-direction: column; }
+.cell[data-side="left"] .band  { right: 0; top: 0; border-left: 1px solid rgba(42, 26, 14, .55); }
+.cell[data-side="right"] .band { left: 0; top: 0; border-right: 1px solid rgba(42, 26, 14, .55); }
+/* المحتوى يفسح مكانًا للشريط الجانبي */
+.cell[data-side="left"] .inner  { padding-inline-end: 22%; }
+.cell[data-side="right"] .inner { padding-inline-start: 22%; }
+
+/* البيوت والقلاع على الشريط */
+.house-dot { width: 7px; height: 7px; border-radius: 2px; background: linear-gradient(#7ee08f, #2e9e5b); border: .5px solid #124d29; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.house-dot.fort { width: 13px; height: 9px; border-radius: 2px; background: linear-gradient(#ffd98a, #d63447); border-color: #6d1220; }
+
+/* شارة المالك */
+.cell .owner-flag {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 0 15px 15px;
+  border-color: transparent transparent var(--owner, transparent) transparent;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.5));
+}
+.cell.mortgaged { filter: grayscale(.85) brightness(.78); }
+.cell.mortgaged::after {
+  content: 'مرهون';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #b3202f;
+  background: repeating-linear-gradient(45deg, rgba(214,52,71,.14) 0 6px, transparent 6px 12px);
+}
+
+/* ═══ وسط اللوح ═══ */
+
+.board-center {
+  position: absolute;
+  inset: 13.2%;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  transform: translateZ(2px);
+  pointer-events: none;
+}
+/* زخرفة اللبّاد: خنجر ونجمة ثمانية باهتة تحت اللوحة */
+.center-art {
+  position: absolute;
+  inset: 4%;
+  display: grid;
+  place-items: center;
+  opacity: .16;
+  color: var(--gold-300);
+}
+.center-art svg { width: 74%; height: 74%; }
+.center-art .ico { width: 100%; height: 100%; }
+.center-plate {
+  transform: rotateX(calc(-1 * var(--tilt)));   /* يواجه الكاميرا ليبقى مقروءًا */
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  width: 100%;
+}
+.center-logo {
+  font-family: var(--font-title);
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 1px;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.6));
+}
+.center-sub { font-size: 12px; color: var(--gold-200); opacity: .82; letter-spacing: 3px; }
+
+/* ═══ النرد ═══ */
+
+.dice-tray { display: flex; gap: 16px; perspective: 700px; }
+.die {
+  width: 52px; height: 52px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .9s cubic-bezier(.2, .9, .25, 1);
+}
+.die .face {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, #fffdf6, #e8dcc0);
+  border: 1.5px solid #b9a67c;
+  border-radius: 11px;
+  box-shadow: inset 0 0 8px rgba(120, 90, 40, .35);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 6px;
+  backface-visibility: hidden;
+}
+.die .pip { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #4a3a1c, #1b1206); align-self: center; justify-self: center; box-shadow: inset 0 -1px 1px rgba(255,255,255,.25); }
+.die .f1 { transform: translateZ(26px); }
+.die .f2 { transform: rotateY(90deg) translateZ(26px); }
+.die .f3 { transform: rotateY(180deg) translateZ(26px); }
+.die .f4 { transform: rotateY(-90deg) translateZ(26px); }
+.die .f5 { transform: rotateX(90deg) translateZ(26px); }
+.die .f6 { transform: rotateX(-90deg) translateZ(26px); }
+.die.rolling { animation: tumble .62s linear infinite; }
+@keyframes tumble {
+  0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  100% { transform: rotateX(360deg) rotateY(300deg) rotateZ(180deg); }
+}
+
+/* ═══ قطع اللاعبين ═══ */
+
+.pawn-layer { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
+.pawn {
+  position: absolute;
+  width: 27px; height: 27px;
+  margin: -13.5px 0 0 -13.5px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #1b1206;
+  background: radial-gradient(circle at 34% 28%, #fff8dd, var(--pc, #e6b422) 62%, #7a5407 100%);
+  border: 2px solid rgba(24, 14, 5, .78);
+  box-shadow: 0 5px 9px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.28);
+  transform: translateZ(16px);
+  transition: left .34s cubic-bezier(.34, 1.3, .5, 1), top .34s cubic-bezier(.34, 1.3, .5, 1), transform .3s ease;
+  z-index: 8;
+}
+.pawn .ico { width: 15px; height: 15px; }
+.pawn.hopping { animation: hop .34s ease; }
+@keyframes hop {
+  0% { transform: translateZ(16px) scale(1); }
+  45% { transform: translateZ(52px) scale(1.16); }
+  100% { transform: translateZ(16px) scale(1); }
+}
+.pawn.turn { box-shadow: 0 0 0 3px var(--gold-300), 0 6px 12px rgba(0,0,0,.6); }
+.pawn.jailed { filter: saturate(.6) brightness(.8); }
+.pawn.out { opacity: .25; filter: grayscale(1); }
+
+/* ميداليات الزوايا الزخرفية */
+.medallion { position: absolute; width: 62%; height: 62%; opacity: .5; pointer-events: none; }
+
+/* ═══ الشاشات الصغيرة: اللوح مسطّح ═══ */
+@media (max-width: 900px), (max-height: 620px) {
+  .board { --tilt: 0deg; }
+  .center-logo { font-size: 34px; }
+}

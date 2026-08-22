@@ -1,0 +1,15 @@
+{
+  "name": "omani-monopoly",
+  "version": "1.0.0",
+  "description": "مِلْك عُمان — لعبة مونوبولي بمدن ومعالم عمانية، أونلاين أو ضد الكمبيوتر",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/simulate.js && node test/online-smoke.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
