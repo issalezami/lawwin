@@ -4,12 +4,18 @@
   "description": "مِلْك عُمان — لعبة مونوبولي بمدن ومعالم عمانية، أونلاين أو ضد الكمبيوتر",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server/index.js",
+    "build": "node build/standalone.js",
     "test": "node test/simulate.js && node test/online-smoke.js"
   },
   "dependencies": {
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

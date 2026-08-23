@@ -1,0 +1,4040 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e120a">
+<meta name="description" content="مِلْك عُمان — لعبة مونوبولي بمدن ومعالم عُمانية، العب أونلاين مع أصدقائك أو ضد الكمبيوتر">
+<!-- نسخة مستقلة مُولَّدة بـ npm run build — لا تُحرَّر يدويًا -->
+<title>مِلْك عُمان — لعبة المدن العُمانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ── theme.css ── */
+/* ═══ مِلْك عُمان — الأساس البصري: ذهب على خشب داكن، بزخارف عمانية ═══ */
+
+:root {
+  /* خشب وليل */
+  --wood-900: #150c06;
+  --wood-800: #1e120a;
+  --wood-700: #2a1a0e;
+  --wood-600: #3a2413;
+  --wood-500: #4d3119;
+  --felt: #123024;              /* لبّاد اللوح */
+  --felt-lit: #1a4433;
+
+  /* ذهب */
+  --gold-100: #fff6d8;
+  --gold-200: #ffe9a8;
+  --gold-300: #f6d365;
+  --gold-400: #e6b422;
+  --gold-500: #c99a12;
+  --gold-600: #a97a12;
+  --gold-700: #7c5709;
+
+  --ink: #f7ecd6;
+  --ink-dim: #cbb489;
+  --ink-faint: #9c8863;
+
+  --danger: #d63447;
+  --ok: #2e9e5b;
+  --info: #3fb8c4;
+
+  --gold-sheen: linear-gradient(135deg, #fff6d8 0%, #f6d365 18%, #c99a12 42%, #ffeeb0 55%, #a97a12 74%, #f6d365 100%);
+  --wood-grain:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.22) 0 2px, rgba(255,255,255,.025) 2px 5px, rgba(0,0,0,0) 5px 11px),
+    linear-gradient(160deg, var(--wood-600), var(--wood-800) 60%, var(--wood-900));
+
+  --shadow-deep: 0 18px 42px rgba(0,0,0,.62);
+  --shadow-mid: 0 8px 20px rgba(0,0,0,.45);
+  --radius: 16px;
+
+  --font-title: 'Amiri', 'Scheherazade New', 'Times New Roman', serif;
+  --font-ui: 'Cairo', 'Tajawal', system-ui, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 0%, #3a2413 0%, #1a0f07 45%, #0c0704 100%);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* خلفية زخرفية خفيفة: شبكة نجوم ثمانية */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .07;
+  background-image:
+    linear-gradient(45deg, transparent 46%, var(--gold-400) 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, var(--gold-400) 46% 54%, transparent 54%);
+  background-size: 46px 46px;
+}
+
+/* ═══ أزرار ═══ */
+
+.btn {
+  position: relative;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--wood-900);
+  background: var(--gold-sheen);
+  background-size: 200% 200%;
+  border: 2px solid var(--gold-700);
+  border-radius: 999px;
+  padding: .62rem 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--gold-700), var(--shadow-mid);
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s ease, background-position .6s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--gold-700), var(--shadow-mid); background-position: 100% 50%; }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--gold-700); }
+.btn:disabled { filter: grayscale(.7) brightness(.62); cursor: not-allowed; box-shadow: none; }
+
+.btn.ghost {
+  color: var(--gold-200);
+  background: rgba(20, 12, 6, .72);
+  border-color: var(--gold-600);
+  box-shadow: 0 3px 0 rgba(124, 87, 9, .6);
+}
+.btn.ghost:hover:not(:disabled) { background: rgba(58, 36, 19, .9); color: var(--gold-100); }
+.btn.danger { background: linear-gradient(135deg, #ff7a8a, #d63447 55%, #8e1c2b); color: #fff; border-color: #6d1220; box-shadow: 0 4px 0 #6d1220; }
+.btn.small { font-size: .82rem; padding: .38rem .95rem; border-width: 1.5px; }
+.btn.wide { width: 100%; }
+.btn.xl { font-size: 1.22rem; padding: .85rem 2.4rem; overflow: hidden; }
+
+/* لمعة تمر على الأزرار الرئيسية */
+.btn.xl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.55) 48%, transparent 58%);
+  transform: translateX(-120%);
+  animation: sheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sheen { 0%, 65% { transform: translateX(-120%); } 82%, 100% { transform: translateX(120%); } }
+
+/* ═══ ألواح وبطاقات ═══ */
+
+.panel {
+  background: var(--wood-grain);
+  border: 2px solid var(--gold-600);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-mid), inset 0 1px 0 rgba(255, 235, 180, .12);
+  position: relative;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(246, 211, 101, .28);
+  border-radius: calc(var(--radius) - 6px);
+  pointer-events: none;
+}
+
+.title-gold {
+  font-family: var(--font-title);
+  font-weight: 700;
+  background: var(--gold-sheen);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 2px 10px rgba(230, 180, 34, .22);
+  animation: goldshift 9s ease-in-out infinite;
+}
+@keyframes goldshift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; }
+
+input[type="text"], select {
+  font-family: var(--font-ui);
+  font-size: .95rem;
+  color: var(--ink);
+  background: rgba(10, 6, 3, .7);
+  border: 1.5px solid var(--gold-600);
+  border-radius: 10px;
+  padding: .5rem .8rem;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+  min-width: 0;
+}
+input[type="text"]:focus, select:focus { border-color: var(--gold-300); box-shadow: 0 0 0 3px rgba(246, 211, 101, .22); }
+select option { background: var(--wood-700); color: var(--ink); }
+
+:focus-visible { outline: 3px solid var(--gold-300); outline-offset: 2px; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,.3); border-radius: 9px; }
+::-webkit-scrollbar-thumb { background: var(--gold-700); border-radius: 9px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-500); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* ── board.css ── */
+/* ═══ اللوح ثلاثي الأبعاد ═══
+   الهندسة بالنِّسب: اللوح مربع 12.24 وحدة (زاويتان 1.62 + تسع خانات 1)،
+   وكل خانة موضوعة بالنسبة المئوية حتى تتطابق مع مواقع القطع تمامًا. */
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: block;
+  perspective: 1600px;
+  perspective-origin: 50% 46%;
+  overflow: hidden;
+}
+
+.board {
+  --tilt: 34deg;
+  --scale: 1;
+  --shiftY: 0px;
+  --size: 820px;
+  width: var(--size);
+  height: var(--size);
+  /* توسيط مطلق: صندوق اللوح أكبر من المسرح على الشاشات الصغيرة،
+     وتوسيط الشبكة يقصّه من جهة واحدة في الاتجاه من اليمين لليسار */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) translateY(var(--shiftY, 0px)) scale(var(--scale)) rotateX(var(--tilt));
+  transition: transform .55s cubic-bezier(.3, .9, .3, 1);
+}
+.board.flat { --tilt: 0deg; }
+
+/* سطح اللوح: لبّاد أخضر داخل إطار خشبي مذهّب */
+.board-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 44%, var(--felt-lit) 0%, var(--felt) 58%, #0b1f17 100%);
+  border: 14px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 90px rgba(0, 0, 0, .72),
+    inset 0 0 0 2px rgba(246, 211, 101, .32);
+  transform-style: preserve-3d;
+}
+
+/* الإطار الخشبي المذهّب حول اللوح */
+.board::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 30px;
+  background: var(--wood-grain);
+  box-shadow:
+    0 0 0 3px var(--gold-600),
+    inset 0 0 0 3px rgba(246, 211, 101, .5),
+    var(--shadow-deep);
+  transform: translateZ(-14px);
+}
+/* سماكة اللوح */
+.board::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 30px;
+  background: linear-gradient(#5a3a1c, #2a1a0e 60%, #120a05);
+  transform: translateZ(-30px);
+  filter: blur(.4px);
+}
+
+/* ═══ الخانات ═══ */
+
+.cell {
+  position: absolute;
+  background: linear-gradient(#fdf6e3, #efe0bd);
+  color: #2a1a0e;
+  border: 1px solid rgba(42, 26, 14, .55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  transition: filter .18s ease, box-shadow .18s ease;
+}
+.cell:hover { filter: brightness(1.09) saturate(1.05); box-shadow: 0 0 0 2px var(--gold-300); z-index: 5; }
+.cell.corner { background: linear-gradient(140deg, #fdf6e3, #e7d3a6); }
+.cell.active { box-shadow: 0 0 0 3px var(--gold-300), 0 0 22px rgba(246, 211, 101, .75); z-index: 6; }
+
+/* النصوص تبقى قائمة في كل الأضلاع — أوضح بكثير مع الميل ثلاثي الأبعاد */
+.cell .inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 2px;
+  text-align: center;
+  gap: 1px;
+  min-height: 0;
+}
+
+.cell .name {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.1px;
+  max-width: 100%;
+  word-break: break-word;
+}
+.cell.corner .name { font-size: 12px; }
+.cell .price { font-size: 9.5px; font-weight: 600; opacity: .78; direction: rtl; }
+.cell .ico { width: 17px; height: 17px; opacity: .82; }
+.cell.corner .ico { width: 30px; height: 30px; opacity: .9; }
+
+/* شريط لون المجموعة على الحافة الداخلية */
+.cell .band {
+  height: 20%;
+  min-height: 13px;
+  width: 100%;
+  border-bottom: 1px solid rgba(42, 26, 14, .55);
+  background: var(--band, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.cell[data-side="top"] .band { order: 2; border-bottom: 0; border-top: 1px solid rgba(42, 26, 14, .55); }
+.cell[data-side="left"] .band,
+.cell[data-side="right"] .band { position: absolute; height: 100%; width: 20%; min-width: 13px; border: 0; flex-direction: column; }
+.cell[data-side="left"] .band  { right: 0; top: 0; border-left: 1px solid rgba(42, 26, 14, .55); }
+.cell[data-side="right"] .band { left: 0; top: 0; border-right: 1px solid rgba(42, 26, 14, .55); }
+/* المحتوى يفسح مكانًا للشريط الجانبي */
+.cell[data-side="left"] .inner  { padding-inline-end: 22%; }
+.cell[data-side="right"] .inner { padding-inline-start: 22%; }
+
+/* البيوت والقلاع على الشريط */
+.house-dot { width: 7px; height: 7px; border-radius: 2px; background: linear-gradient(#7ee08f, #2e9e5b); border: .5px solid #124d29; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.house-dot.fort { width: 13px; height: 9px; border-radius: 2px; background: linear-gradient(#ffd98a, #d63447); border-color: #6d1220; }
+
+/* شارة المالك */
+.cell .owner-flag {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 0 15px 15px;
+  border-color: transparent transparent var(--owner, transparent) transparent;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.5));
+}
+.cell.mortgaged { filter: grayscale(.85) brightness(.78); }
+.cell.mortgaged::after {
+  content: 'مرهون';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #b3202f;
+  background: repeating-linear-gradient(45deg, rgba(214,52,71,.14) 0 6px, transparent 6px 12px);
+}
+
+/* ═══ وسط اللوح ═══ */
+
+.board-center {
+  position: absolute;
+  inset: 13.2%;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  transform: translateZ(2px);
+  pointer-events: none;
+}
+/* زخرفة اللبّاد: خنجر ونجمة ثمانية باهتة تحت اللوحة */
+.center-art {
+  position: absolute;
+  inset: 4%;
+  display: grid;
+  place-items: center;
+  opacity: .16;
+  color: var(--gold-300);
+}
+.center-art svg { width: 74%; height: 74%; }
+.center-art .ico { width: 100%; height: 100%; }
+.center-plate {
+  transform: rotateX(calc(-1 * var(--tilt)));   /* يواجه الكاميرا ليبقى مقروءًا */
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  width: 100%;
+}
+.center-logo {
+  font-family: var(--font-title);
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 1px;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.6));
+}
+.center-sub { font-size: 12px; color: var(--gold-200); opacity: .82; letter-spacing: 3px; }
+
+/* ═══ النرد ═══ */
+
+.dice-tray { display: flex; gap: 16px; perspective: 700px; }
+.die {
+  width: 52px; height: 52px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .9s cubic-bezier(.2, .9, .25, 1);
+}
+.die .face {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, #fffdf6, #e8dcc0);
+  border: 1.5px solid #b9a67c;
+  border-radius: 11px;
+  box-shadow: inset 0 0 8px rgba(120, 90, 40, .35);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 6px;
+  backface-visibility: hidden;
+}
+.die .pip { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #4a3a1c, #1b1206); align-self: center; justify-self: center; box-shadow: inset 0 -1px 1px rgba(255,255,255,.25); }
+.die .f1 { transform: translateZ(26px); }
+.die .f2 { transform: rotateY(90deg) translateZ(26px); }
+.die .f3 { transform: rotateY(180deg) translateZ(26px); }
+.die .f4 { transform: rotateY(-90deg) translateZ(26px); }
+.die .f5 { transform: rotateX(90deg) translateZ(26px); }
+.die .f6 { transform: rotateX(-90deg) translateZ(26px); }
+.die.rolling { animation: tumble .62s linear infinite; }
+@keyframes tumble {
+  0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  100% { transform: rotateX(360deg) rotateY(300deg) rotateZ(180deg); }
+}
+
+/* ═══ قطع اللاعبين ═══ */
+
+.pawn-layer { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
+.pawn {
+  position: absolute;
+  width: 27px; height: 27px;
+  margin: -13.5px 0 0 -13.5px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #1b1206;
+  background: radial-gradient(circle at 34% 28%, #fff8dd, var(--pc, #e6b422) 62%, #7a5407 100%);
+  border: 2px solid rgba(24, 14, 5, .78);
+  box-shadow: 0 5px 9px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.28);
+  transform: translateZ(16px);
+  transition: left .34s cubic-bezier(.34, 1.3, .5, 1), top .34s cubic-bezier(.34, 1.3, .5, 1), transform .3s ease;
+  z-index: 8;
+}
+.pawn .ico { width: 15px; height: 15px; }
+.pawn.hopping { animation: hop .34s ease; }
+@keyframes hop {
+  0% { transform: translateZ(16px) scale(1); }
+  45% { transform: translateZ(52px) scale(1.16); }
+  100% { transform: translateZ(16px) scale(1); }
+}
+.pawn.turn { box-shadow: 0 0 0 3px var(--gold-300), 0 6px 12px rgba(0,0,0,.6); }
+.pawn.jailed { filter: saturate(.6) brightness(.8); }
+.pawn.out { opacity: .25; filter: grayscale(1); }
+
+/* ميداليات الزوايا الزخرفية */
+.medallion { position: absolute; width: 62%; height: 62%; opacity: .5; pointer-events: none; }
+
+/* ═══ الشاشات الصغيرة: اللوح مسطّح ═══ */
+@media (max-width: 900px), (max-height: 620px) {
+  .board { --tilt: 0deg; }
+  .center-logo { font-size: 34px; }
+}
+
+/* ── ui.css ── */
+/* ═══ الشاشات والواجهة ═══ */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  overflow: auto;
+}
+.screen.show { display: flex; }
+
+/* ── شاشة البداية ── */
+.title-wrap { text-align: center; display: grid; gap: 1.1rem; justify-items: center; max-width: 640px; position: relative; }
+/* ميدالية زخرفية خلف العنوان */
+.title-deco {
+  position: absolute;
+  top: -6%;
+  width: min(430px, 82vw);
+  aspect-ratio: 1;
+  opacity: .13;
+  pointer-events: none;
+  z-index: -1;
+}
+.title-deco svg { width: 100%; height: 100%; }
+.game-title {
+  font-size: clamp(3.2rem, 13vw, 6.6rem);
+  line-height: 1;
+  letter-spacing: 2px;
+}
+.game-title::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin: .6rem auto 0;
+  width: min(360px, 70%);
+  background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+  border-radius: 3px;
+}
+.game-sub { color: var(--ink-dim); font-size: clamp(.92rem, 2.6vw, 1.08rem); max-width: 30rem; line-height: 1.7; }
+.title-menu { display: grid; gap: .7rem; width: min(340px, 86vw); margin-top: .6rem; }
+.sound-toggles { display: flex; gap: .5rem; margin-top: .4rem; }
+.btn[aria-pressed="false"] { opacity: .55; }
+
+/* ── ألواح الإعداد ── */
+.setup-panel { width: min(560px, 94vw); padding: 1.4rem 1.3rem; display: grid; gap: .9rem; }
+.panel-title { font-size: 1.6rem; text-align: center; }
+.hint { color: var(--ink-faint); font-size: .84rem; line-height: 1.6; text-align: center; }
+
+.seat-list { display: grid; gap: .5rem; }
+.seat-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: .5rem;
+  align-items: center;
+  background: rgba(10, 6, 3, .5);
+  border: 1px solid var(--gold-700);
+  border-radius: 12px;
+  padding: .45rem .6rem;
+}
+.seat-token {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: #1b1206;
+  background: radial-gradient(circle at 34% 28%, #fff8dd, var(--pc) 62%, #7a5407);
+  border: 2px solid rgba(24,14,5,.7);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.seat-token .ico { width: 19px; height: 19px; }
+.seat-row input[type="text"] { width: 100%; }
+.seat-row .who { font-size: .8rem; color: var(--ink-dim); }
+.seat-remove { background: none; border: 0; color: var(--danger); font-size: 1.2rem; cursor: pointer; padding: 0 .3rem; }
+.seat-row.host-seat { border-color: var(--gold-300); }
+.seat-badge { font-size: .7rem; background: var(--gold-600); color: #1b1206; border-radius: 99px; padding: .1rem .5rem; font-weight: 700; }
+.seat-badge.off { background: #6b4a4a; color: #ffd9d9; }
+
+.setup-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .9rem; }
+.setup-row select { flex: 1; max-width: 62%; }
+.setup-actions { display: flex; gap: .6rem; justify-content: center; margin-top: .3rem; }
+
+.online-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; width: min(760px, 94vw); margin-bottom: 1rem; }
+.online-card { padding: 1.2rem; display: grid; gap: .5rem; align-content: start; }
+.online-card label { font-size: .82rem; color: var(--ink-dim); margin-top: .3rem; }
+.code-input { text-align: center; letter-spacing: 5px; font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
+
+.room-code-box {
+  display: flex; align-items: center; justify-content: center; gap: .7rem; flex-wrap: wrap;
+  background: rgba(10, 6, 3, .55); border: 1px dashed var(--gold-500); border-radius: 12px; padding: .7rem;
+}
+.room-code-box span { font-size: .8rem; color: var(--ink-dim); }
+.room-code-box b { font-family: var(--font-title); font-size: 2rem; letter-spacing: 7px; color: var(--gold-200); }
+.lobby-host-tools { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; }
+
+/* ── شاشة اللعب ── */
+#screen-game { padding: 0; justify-content: flex-start; }
+.topbar {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: .5rem .8rem;
+  background: linear-gradient(#241609, rgba(20,12,6,.4));
+  border-bottom: 1px solid var(--gold-700);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.topbar-tools { display: flex; gap: .35rem; }
+.turn-banner {
+  font-weight: 700; font-size: .98rem; color: var(--gold-200);
+  text-align: center; flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.game-layout { flex: 1; width: 100%; display: flex; min-height: 0; }
+
+.side {
+  width: 336px;
+  flex-shrink: 0;
+  display: flex; flex-direction: column;
+  gap: .55rem;
+  padding: .6rem;
+  background: linear-gradient(180deg, rgba(36,22,9,.92), rgba(12,7,4,.96));
+  border-inline-start: 1px solid var(--gold-700);
+  min-height: 0;
+}
+
+.players { display: grid; gap: .4rem; }
+.pcard {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .5rem; align-items: center;
+  background: rgba(10, 6, 3, .55);
+  border: 1px solid rgba(246,211,101,.28);
+  border-inline-start: 4px solid var(--pc);
+  border-radius: 10px;
+  padding: .38rem .5rem;
+  position: relative;
+  transition: box-shadow .2s ease, background .2s ease;
+}
+.pcard.turn { background: rgba(70, 46, 12, .72); box-shadow: 0 0 0 1.5px var(--gold-300); }
+.pcard.dead { opacity: .42; filter: grayscale(.8); }
+.pcard .pname { font-weight: 700; font-size: .88rem; display: flex; align-items: center; gap: .3rem; }
+.pcard .pmeta { font-size: .72rem; color: var(--ink-faint); }
+.pcard .pcash { font-weight: 700; color: var(--gold-200); font-size: .9rem; white-space: nowrap; }
+.pcard .avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; color: #1b1206;
+  background: radial-gradient(circle at 34% 28%, #fff8dd, var(--pc) 62%, #7a5407);
+  border: 2px solid rgba(24,14,5,.7);
+}
+.pcard .avatar .ico { width: 17px; height: 17px; }
+.badge-mini { font-size: .66rem; background: rgba(214,52,71,.85); color: #fff; border-radius: 99px; padding: 0 .4rem; }
+.badge-mini.you { background: var(--gold-500); color: #1b1206; }
+.badge-mini.bot { background: #45607a; color: #eaf4ff; }
+.money-pop {
+  position: absolute; inset-inline-end: .5rem; top: 0;
+  font-weight: 800; font-size: .9rem; pointer-events: none;
+  animation: floatUp 1.3s ease forwards;
+}
+.money-pop.plus { color: #7ee08f; }
+.money-pop.minus { color: #ff8b98; }
+@keyframes floatUp { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-24px); } }
+
+.action-bar { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; min-height: 40px; transition: opacity .18s ease; }
+.action-bar .btn { flex: 1 1 auto; }
+.action-bar.busy { pointer-events: none; opacity: .45; }
+
+.side-tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--gold-700); }
+.tab {
+  flex: 1; background: none; border: 0; color: var(--ink-faint);
+  font-family: var(--font-ui); font-size: .82rem; font-weight: 700;
+  padding: .4rem; cursor: pointer; border-bottom: 2px solid transparent;
+}
+.tab.active { color: var(--gold-200); border-bottom-color: var(--gold-400); }
+.tab-panel { display: none; flex: 1; min-height: 0; overflow: auto; }
+.tab-panel.active { display: flex; flex-direction: column; }
+
+.log { list-style: none; display: flex; flex-direction: column; gap: .25rem; padding: .3rem .1rem; }
+.log li {
+  font-size: .78rem; line-height: 1.55; color: var(--ink-dim);
+  background: rgba(255,255,255,.035); border-radius: 7px; padding: .28rem .45rem;
+  border-inline-start: 2px solid rgba(246,211,101,.35);
+  animation: slideIn .25s ease;
+}
+.log li.big { color: var(--gold-200); font-weight: 700; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+.chat-form { display: flex; gap: .3rem; padding: .3rem 0; }
+.chat-form input { flex: 1; }
+
+/* بطاقات الأملاك في اللوحة الجانبية */
+.asset { display: flex; align-items: center; gap: .45rem; padding: .3rem .4rem; border-radius: 8px; background: rgba(255,255,255,.04); margin-bottom: .25rem; }
+.asset .swatch { width: 12px; height: 24px; border-radius: 3px; background: var(--band, #888); flex-shrink: 0; border: 1px solid rgba(0,0,0,.4); }
+.asset .aname { flex: 1; font-size: .8rem; font-weight: 600; }
+.asset .adet { font-size: .7rem; color: var(--ink-faint); }
+.asset.mortgaged { opacity: .5; }
+.asset-group { margin: .5rem 0 .2rem; font-size: .74rem; color: var(--gold-300); font-weight: 700; }
+
+/* ── النوافذ ── */
+.modal-root { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(6, 3, 1, .78); backdrop-filter: blur(3px); }
+.modal {
+  position: relative;
+  width: min(520px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 1.3rem 1.2rem;
+  animation: popIn .28s cubic-bezier(.3, 1.4, .5, 1);
+}
+@keyframes popIn { from { opacity: 0; transform: scale(.9) translateY(14px); } to { opacity: 1; transform: none; } }
+.modal h3 { font-family: var(--font-title); font-size: 1.5rem; color: var(--gold-200); text-align: center; margin-bottom: .2rem; }
+.modal .sub { text-align: center; color: var(--ink-faint); font-size: .82rem; margin-bottom: .9rem; }
+.modal .rows { display: grid; gap: .35rem; margin: .7rem 0; }
+.modal .row { display: flex; justify-content: space-between; gap: .6rem; font-size: .86rem; padding: .3rem .5rem; background: rgba(255,255,255,.045); border-radius: 7px; }
+.modal .row b { color: var(--gold-200); }
+.modal .row.hi { background: rgba(230,180,34,.16); }
+.modal-actions { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-top: .9rem; }
+
+/* بطاقة عقار بشريط لون */
+.deed-band { height: 42px; border-radius: 10px 10px 0 0; margin: -1.3rem -1.2rem .8rem; background: var(--band, var(--gold-500)); border-bottom: 2px solid rgba(0,0,0,.45); display: grid; place-items: center; }
+.deed-band span { font-weight: 800; color: rgba(0,0,0,.72); font-size: .92rem; letter-spacing: .5px; }
+
+/* اختيار للمقايضة */
+.pick-list { display: grid; gap: .25rem; max-height: 180px; overflow: auto; padding: .2rem; }
+.pick {
+  display: flex; align-items: center; gap: .4rem; font-size: .8rem;
+  background: rgba(255,255,255,.045); border: 1px solid transparent; border-radius: 7px; padding: .28rem .45rem; cursor: pointer;
+}
+.pick.on { border-color: var(--gold-300); background: rgba(230,180,34,.18); }
+.pick .swatch { width: 10px; height: 18px; border-radius: 3px; background: var(--band, #888); }
+.trade-cols { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.trade-cols h4 { font-size: .84rem; color: var(--gold-300); margin-bottom: .3rem; text-align: center; }
+.cash-row { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; font-size: .8rem; }
+.cash-row input { width: 100%; }
+
+/* بطاقة الفرص/الخزينة تظهر وسط الشاشة */
+.card-flash {
+  position: fixed; z-index: 70; inset-inline: 0; top: 16%;
+  margin: auto; width: min(420px, 88vw);
+  background: var(--wood-grain);
+  border: 2px solid var(--gold-400);
+  border-radius: 18px;
+  box-shadow: var(--shadow-deep), 0 0 40px rgba(230,180,34,.3);
+  padding: 1.1rem 1.2rem;
+  text-align: center;
+  animation: cardIn .45s cubic-bezier(.2, 1.5, .4, 1);
+}
+.card-flash .kind { font-family: var(--font-title); font-size: 1.35rem; color: var(--gold-200); margin-bottom: .35rem; }
+.card-flash .text { font-size: .96rem; line-height: 1.7; }
+.card-flash .ico { width: 34px; height: 34px; color: var(--gold-300); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(-30px) rotateX(50deg); } to { opacity: 1; transform: none; } }
+
+/* التنبيهات */
+.toast-stack { position: fixed; bottom: 1rem; inset-inline-start: 50%; transform: translateX(50%); z-index: 80; display: grid; gap: .4rem; justify-items: center; pointer-events: none; }
+.toast {
+  background: rgba(20, 12, 6, .95); border: 1px solid var(--gold-500); color: var(--ink);
+  border-radius: 999px; padding: .45rem 1.1rem; font-size: .85rem; font-weight: 600;
+  box-shadow: var(--shadow-mid); animation: toastIn .25s ease;
+}
+.toast.bad { border-color: var(--danger); color: #ffd9de; }
+.toast.good { border-color: var(--ok); color: #d6ffe6; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.fx-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 75; }
+
+/* شاشة النهاية */
+.winner-crown { font-size: 3rem; text-align: center; animation: bounce 1.4s ease-in-out infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+/* ── الجوال واللوحي ── */
+@media (max-width: 900px) {
+  .game-layout { flex-direction: column; }
+  .side {
+    width: 100%;
+    border-inline-start: 0;
+    border-top: 1px solid var(--gold-700);
+    flex: 0 0 auto;
+    max-height: 46vh;
+    padding: .45rem;
+    gap: .4rem;
+  }
+  .stage { flex: 1 1 auto; min-height: 40vh; }
+  .players { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
+  .pcard { padding: .3rem .4rem; }
+  .pcard .pmeta { display: none; }
+  .pcard .avatar { width: 26px; height: 26px; }
+  .pcard .pname { font-size: .8rem; }
+  .pcard .pcash { font-size: .8rem; }
+  .action-bar .btn { flex: 1 1 40%; font-size: .88rem; padding: .5rem .8rem; }
+}
+@media (max-width: 560px) {
+  .topbar { padding: .35rem .45rem; gap: .3rem; }
+  .topbar .btn.small { padding: .3rem .55rem; font-size: .75rem; }
+  .turn-banner { font-size: .78rem; }
+  /* اختصار الأزرار الطويلة إلى رموزها */
+  #btn-tilt { font-size: 0; padding: .3rem .5rem; }
+  #btn-tilt::before { content: '⤢'; font-size: .95rem; }
+  #btn-quit { font-size: 0; padding: .3rem .5rem; }
+  #btn-quit::before { content: '↩'; font-size: .95rem; }
+  .players { grid-template-columns: 1fr 1fr; }
+  .side-tabs .tab { font-size: .76rem; padding: .32rem; }
+  .log li { font-size: .74rem; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .side { max-height: none; }
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='19' font-size='19'>🗡️</text></svg>">
+</head>
+<body>
+
+<!-- ══════════ شاشة البداية ══════════ -->
+<section class="screen show" id="screen-title">
+  <div class="title-wrap">
+    <div class="title-deco" id="title-deco" aria-hidden="true"></div>
+    <h1 class="game-title title-gold">مِلْك عُمان</h1>
+    <p class="game-sub" id="game-sub">لعبة المدن والقلاع العُمانية — اشترِ، ابنِ، وسُد الطريق على خصومك</p>
+    <div class="title-menu">
+      <button class="btn xl" id="btn-play-local">العب على هذا الجهاز</button>
+      <button class="btn xl ghost" id="btn-play-online">العب أونلاين</button>
+      <button class="btn ghost" id="btn-rules">كيف تُلعب؟</button>
+    </div>
+    <div class="sound-toggles">
+      <button class="btn small ghost" id="btn-music" aria-pressed="false">🎵 الموسيقى</button>
+      <button class="btn small ghost" id="btn-sfx" aria-pressed="true">🔊 المؤثرات</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ إعداد اللعب المحلي ══════════ -->
+<section class="screen" id="screen-local">
+  <div class="panel setup-panel">
+    <h2 class="panel-title title-gold">لاعبو المباراة</h2>
+    <div class="seat-list" id="local-seats"></div>
+    <button class="btn small ghost" id="btn-add-seat">＋ أضف لاعبًا</button>
+    <div class="setup-row">
+      <label for="local-length">طول المباراة</label>
+      <select id="local-length">
+        <option value="0" selected>حتى يبقى لاعب واحد</option>
+        <option value="80">قصيرة — ٨٠ دورًا ثم الأثرى يفوز</option>
+        <option value="160">متوسطة — ١٦٠ دورًا</option>
+      </select>
+    </div>
+    <div class="setup-actions">
+      <button class="btn ghost" data-back>رجوع</button>
+      <button class="btn" id="btn-start-local">ابدأ المباراة</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ اللعب أونلاين ══════════ -->
+<section class="screen" id="screen-online">
+  <div class="online-grid">
+    <div class="panel online-card">
+      <h2 class="panel-title title-gold">أنشئ غرفة</h2>
+      <p class="hint">ستحصل على رمز من ٦ حروف، أرسله لأصدقائك لينضموا.</p>
+      <label for="host-name">اسمك</label>
+      <input type="text" id="host-name" maxlength="16" placeholder="مثال: سالم">
+      <label for="host-length">طول المباراة</label>
+      <select id="host-length">
+        <option value="0" selected>حتى يبقى لاعب واحد</option>
+        <option value="80">قصيرة — ٨٠ دورًا</option>
+        <option value="160">متوسطة — ١٦٠ دورًا</option>
+      </select>
+      <button class="btn wide" id="btn-create-room">أنشئ الغرفة</button>
+    </div>
+    <div class="panel online-card">
+      <h2 class="panel-title title-gold">انضم إلى غرفة</h2>
+      <p class="hint">أدخل رمز الغرفة الذي وصلك من المضيف.</p>
+      <label for="guest-name">اسمك</label>
+      <input type="text" id="guest-name" maxlength="16" placeholder="مثال: خالد">
+      <label for="room-code">رمز الغرفة</label>
+      <input type="text" id="room-code" maxlength="6" placeholder="ABC123" class="code-input">
+      <button class="btn wide" id="btn-join-room">انضم</button>
+    </div>
+  </div>
+  <button class="btn ghost" data-back>رجوع</button>
+</section>
+
+<!-- ══════════ غرفة الانتظار ══════════ -->
+<section class="screen" id="screen-lobby">
+  <div class="panel setup-panel">
+    <h2 class="panel-title title-gold">غرفة الانتظار</h2>
+    <div class="room-code-box">
+      <span>رمز الغرفة</span>
+      <b id="lobby-code">------</b>
+      <button class="btn small ghost" id="btn-copy-code">نسخ الرابط</button>
+    </div>
+    <div class="seat-list" id="lobby-seats"></div>
+    <div class="lobby-host-tools" id="lobby-host-tools" hidden>
+      <button class="btn small ghost" data-bot="easy">＋ بوت سهل</button>
+      <button class="btn small ghost" data-bot="normal">＋ بوت متوسط</button>
+      <button class="btn small ghost" data-bot="hard">＋ بوت صعب</button>
+    </div>
+    <p class="hint" id="lobby-hint">بانتظار انضمام اللاعبين…</p>
+    <div class="setup-actions">
+      <button class="btn ghost" id="btn-leave-room">مغادرة</button>
+      <button class="btn" id="btn-start-online" hidden>ابدأ المباراة</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ شاشة اللعب ══════════ -->
+<section class="screen" id="screen-game">
+  <header class="topbar">
+    <button class="btn small ghost" id="btn-quit">↩ خروج</button>
+    <div class="turn-banner" id="turn-banner">—</div>
+    <div class="topbar-tools">
+      <button class="btn small ghost" id="btn-tilt" title="تبديل المنظور">⤢ المنظور</button>
+      <button class="btn small ghost" id="btn-music-2" aria-pressed="false">🎵</button>
+      <button class="btn small ghost" id="btn-sfx-2" aria-pressed="true">🔊</button>
+      <button class="btn small ghost" id="btn-rules-2">؟</button>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <div class="stage" id="stage">
+      <div class="board" id="board">
+        <div class="board-face" id="board-face">
+          <div class="pawn-layer" id="pawn-layer"></div>
+          <div class="board-center">
+            <div class="center-art" id="center-art" aria-hidden="true"></div>
+            <div class="center-plate">
+              <div class="center-logo title-gold">مِلْك عُمان</div>
+              <div class="dice-tray" id="dice-tray"></div>
+              <div class="center-sub" id="center-sub">ارمِ النرد</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <div class="players" id="players"></div>
+      <div class="action-bar" id="action-bar"></div>
+      <div class="side-tabs">
+        <button class="tab active" data-tab="log">السجل</button>
+        <button class="tab" data-tab="assets">أملاكي</button>
+        <button class="tab" data-tab="chat" id="tab-chat" hidden>الدردشة</button>
+      </div>
+      <div class="tab-panel active" id="panel-log"><ul class="log" id="log"></ul></div>
+      <div class="tab-panel" id="panel-assets"></div>
+      <div class="tab-panel" id="panel-chat">
+        <ul class="log" id="chat-log"></ul>
+        <form class="chat-form" id="chat-form">
+          <input type="text" id="chat-input" maxlength="200" placeholder="اكتب رسالة…">
+          <button class="btn small" type="submit">إرسال</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<!-- ══════════ نوافذ ══════════ -->
+<div class="modal-root" id="modal-root" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal panel" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="card-flash" id="card-flash" hidden></div>
+<div class="toast-stack" id="toasts"></div>
+<canvas class="fx-canvas" id="fx"></canvas>
+
+<script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // shared/board.js
+  var START_CASH = 1500;
+  var GO_SALARY = 200;
+  var JAIL_INDEX = 10;
+  var JAIL_FINE = 50;
+  var MAX_HOUSES = 32;
+  var MAX_HOTELS = 12;
+  var GROUPS = {
+    sand: { name: "رمال الوسطى", color: "#8c6239", dark: "#5c3f22" },
+    turq: { name: "شرقية الرمال", color: "#3fb8c4", dark: "#1e7c86" },
+    violet: { name: "ساحل الباطنة", color: "#8e6bd6", dark: "#5b3fa0" },
+    amber: { name: "جبال الحجر", color: "#f0932b", dark: "#a75f11" },
+    crimson: { name: "سواحل الشرقية", color: "#d63447", dark: "#8e1c2b" },
+    gold: { name: "قلاع الداخلية", color: "#e6b422", dark: "#9a7508" },
+    green: { name: "شمال عُمان", color: "#2e9e5b", dark: "#146336" },
+    royal: { name: "حواضر السلطنة", color: "#1f3fa8", dark: "#0e2166" }
+  };
+  var BOARD = [
+    { i: 0, type: "go", name: "البداية", sub: "اقبض ٢٠٠ ر.ع كلما مررت", icon: "sun" },
+    { i: 1, type: "prop", name: "مَحُوت", sub: "محمية الوسطى", icon: "dune", group: "sand", price: 60, house: 50, rent: [2, 10, 30, 90, 160, 250] },
+    { i: 2, type: "chest", name: "صندوق الفَلَج", sub: "اسحب بطاقة", icon: "falaj" },
+    { i: 3, type: "prop", name: "الجازر", sub: "بوابة الصحراء", icon: "dune", group: "sand", price: 60, house: 50, rent: [4, 20, 60, 180, 320, 450] },
+    { i: 4, type: "tax", name: "رسوم بلدية", sub: "ادفع ٢٠٠ ر.ع", icon: "seal", amount: 200 },
+    { i: 5, type: "rail", name: "ميناء السلطان قابوس", sub: "مطرح", icon: "dhow", price: 200 },
+    { i: 6, type: "prop", name: "إبراء", sub: "سوق الفضة", icon: "souq", group: "turq", price: 100, house: 50, rent: [6, 30, 90, 270, 400, 550] },
+    { i: 7, type: "chance", name: "بطاقة الخنجر", sub: "اسحب بطاقة", icon: "khanjar" },
+    { i: 8, type: "prop", name: "بِدِيّة", sub: "رمال الشرقية", icon: "souq", group: "turq", price: 100, house: 50, rent: [6, 30, 90, 270, 400, 550] },
+    { i: 9, type: "prop", name: "المضيبي", sub: "واحة النخيل", icon: "palm", group: "turq", price: 120, house: 50, rent: [8, 40, 100, 300, 450, 600] },
+    { i: 10, type: "jail", name: "قلعة الجلالي", sub: "السجن — أو زيارة فقط", icon: "fort" },
+    { i: 11, type: "prop", name: "السويق", sub: "خيل ومزارع", icon: "palm", group: "violet", price: 140, house: 100, rent: [10, 50, 150, 450, 625, 750] },
+    { i: 12, type: "utility", name: "شبكة كهرباء عُمان", sub: "مرفق عام", icon: "bolt", price: 150 },
+    { i: 13, type: "prop", name: "الخابورة", sub: "صيد وبحر", icon: "fish", group: "violet", price: 140, house: 100, rent: [10, 50, 150, 450, 625, 750] },
+    { i: 14, type: "prop", name: "صُحَم", sub: "شاطئ الباطنة", icon: "fish", group: "violet", price: 160, house: 100, rent: [12, 60, 180, 500, 700, 900] },
+    { i: 15, type: "rail", name: "ميناء صُحار", sub: "الباطنة شمال", icon: "dhow", price: 200 },
+    { i: 16, type: "prop", name: "نخل", sub: "عين الثوارة", icon: "spring", group: "amber", price: 180, house: 100, rent: [14, 70, 200, 550, 750, 950] },
+    { i: 17, type: "chest", name: "صندوق الفَلَج", sub: "اسحب بطاقة", icon: "falaj" },
+    { i: 18, type: "prop", name: "العوابي", sub: "وادي بني خروص", icon: "spring", group: "amber", price: 180, house: 100, rent: [14, 70, 200, 550, 750, 950] },
+    { i: 19, type: "prop", name: "الرستاق", sub: "الحصن والحمّام", icon: "fort", group: "amber", price: 200, house: 100, rent: [16, 80, 220, 600, 800, 1e3] },
+    { i: 20, type: "parking", name: "مخيّم رمال الشرقية", sub: "استراحة — لا شيء يحدث", icon: "tent" },
+    { i: 21, type: "prop", name: "رأس الحد", sub: "محمية السلاحف", icon: "turtle", group: "crimson", price: 220, house: 150, rent: [18, 90, 250, 700, 875, 1050] },
+    { i: 22, type: "chance", name: "بطاقة الخنجر", sub: "اسحب بطاقة", icon: "khanjar" },
+    { i: 23, type: "prop", name: "الأشخرة", sub: "ساحل الصيادين", icon: "turtle", group: "crimson", price: 220, house: 150, rent: [18, 90, 250, 700, 875, 1050] },
+    { i: 24, type: "prop", name: "صُور", sub: "صناعة السفن", icon: "dhow", group: "crimson", price: 240, house: 150, rent: [20, 100, 300, 750, 925, 1100] },
+    { i: 25, type: "rail", name: "ميناء الدقم", sub: "الوسطى", icon: "dhow", price: 200 },
+    { i: 26, type: "prop", name: "الحمراء", sub: "بيت الصفاة", icon: "house", group: "gold", price: 260, house: 150, rent: [22, 110, 330, 800, 975, 1150] },
+    { i: 27, type: "prop", name: "بهلاء", sub: "القلعة والفخّار", icon: "pottery", group: "gold", price: 260, house: 150, rent: [22, 110, 330, 800, 975, 1150] },
+    { i: 28, type: "utility", name: "أفلاج عُمان", sub: "مرفق المياه", icon: "water", price: 150 },
+    { i: 29, type: "prop", name: "نزوى", sub: "بيضة الإسلام", icon: "fort", group: "gold", price: 280, house: 150, rent: [24, 120, 360, 850, 1025, 1200] },
+    { i: 30, type: "gotojail", name: "اذهب إلى السجن", sub: "إلى قلعة الجلالي مباشرة", icon: "cuffs" },
+    { i: 31, type: "prop", name: "البُريمي", sub: "حدود وأسواق", icon: "souq", group: "green", price: 300, house: 200, rent: [26, 130, 390, 900, 1100, 1275] },
+    { i: 32, type: "prop", name: "خَصَب", sub: "فيوردات مسندم", icon: "cliff", group: "green", price: 300, house: 200, rent: [26, 130, 390, 900, 1100, 1275] },
+    { i: 33, type: "chest", name: "صندوق الفَلَج", sub: "اسحب بطاقة", icon: "falaj" },
+    { i: 34, type: "prop", name: "صُحار", sub: "ميناء التاريخ", icon: "cliff", group: "green", price: 320, house: 200, rent: [28, 150, 450, 1e3, 1200, 1400] },
+    { i: 35, type: "rail", name: "مطار مسقط الدولي", sub: "البوابة الجوية", icon: "plane", price: 200 },
+    { i: 36, type: "chance", name: "بطاقة الخنجر", sub: "اسحب بطاقة", icon: "khanjar" },
+    { i: 37, type: "prop", name: "صلالة", sub: "الخريف واللبان", icon: "incense", group: "royal", price: 350, house: 200, rent: [35, 175, 500, 1100, 1300, 1500] },
+    { i: 38, type: "tax", name: "ضريبة القيمة المضافة", sub: "ادفع ١٠٠ ر.ع", icon: "seal", amount: 100 },
+    { i: 39, type: "prop", name: "مسقط", sub: "العاصمة", icon: "mosque", group: "royal", price: 400, house: 200, rent: [50, 200, 600, 1400, 1700, 2e3] }
+  ];
+  var RAIL_RENT = [25, 50, 100, 200];
+  var UTILITY_MULT = [4, 10];
+  var GROUP_MEMBERS = {};
+  var _a;
+  for (const sq of BOARD) {
+    if (sq.type === "prop") (GROUP_MEMBERS[_a = sq.group] || (GROUP_MEMBERS[_a] = [])).push(sq.i);
+  }
+  var RAIL_INDEXES = BOARD.filter((s) => s.type === "rail").map((s) => s.i);
+  var UTILITY_INDEXES = BOARD.filter((s) => s.type === "utility").map((s) => s.i);
+  var OWNABLE = BOARD.filter((s) => ["prop", "rail", "utility"].includes(s.type)).map((s) => s.i);
+  var square = (i) => BOARD[i];
+  var isOwnable = (i) => ["prop", "rail", "utility"].includes(BOARD[i].type);
+  var mortgageValue = (i) => Math.floor(BOARD[i].price / 2);
+  var unmortgageCost = (i) => Math.ceil(mortgageValue(i) * 1.1);
+  var TOKENS = [
+    { id: "khanjar", name: "الخنجر", color: "#e8c24a" },
+    { id: "dallah", name: "الدلّة", color: "#c9683a" },
+    { id: "ghanjah", name: "الغنجة", color: "#3f8fbf" },
+    { id: "falcon", name: "الصقر", color: "#8b6a4f" },
+    { id: "incense", name: "المبخرة", color: "#7d5ab8" },
+    { id: "camel", name: "الجمل", color: "#d9a441" }
+  ];
+
+  // shared/cards.js
+  var CHANCE = [
+    { id: "ch1", text: "انطلق إلى «البداية» واقبض ٢٠٠ ر.ع.", act: { kind: "move", to: 0, collectGo: true } },
+    { id: "ch2", text: "اتجه إلى مسقط العاصمة. إن مررت بالبداية فاقبض ٢٠٠ ر.ع.", act: { kind: "move", to: 39, collectGo: true } },
+    { id: "ch3", text: "اتجه إلى نزوى، بيضة الإسلام.", act: { kind: "move", to: 29, collectGo: true } },
+    { id: "ch4", text: "موسم الخريف في صلالة — اتجه إليها.", act: { kind: "move", to: 37, collectGo: true } },
+    { id: "ch5", text: "اتجه إلى ميناء السلطان قابوس.", act: { kind: "move", to: 5, collectGo: true } },
+    { id: "ch6", text: "شحنتك تنتظر في أقرب ميناء — اذهب إليه وادفع ضعف الإيجار.", act: { kind: "nearest", target: "rail", mult: 2 } },
+    { id: "ch7", text: "عطل في الخدمات — اتجه إلى أقرب مرفق وادفع عشرة أضعاف النرد.", act: { kind: "nearest", target: "utility", mult: 10 } },
+    { id: "ch8", text: "ضللت الطريق في الوادي — ارجع ثلاث خطوات.", act: { kind: "back", steps: 3 } },
+    { id: "ch9", text: "اذهب إلى قلعة الجلالي مباشرة. لا تمرّ بالبداية.", act: { kind: "jail" } },
+    { id: "ch10", text: "عفوٌ سامٍ — احتفظ بهذه البطاقة للخروج من السجن.", act: { kind: "getOut" } },
+    { id: "ch11", text: "صيانة الأفلاج والمزارع: ادفع ٢٥ عن كل بيت و١٠٠ عن كل قلعة.", act: { kind: "repairs", perHouse: 25, perHotel: 100 } },
+    { id: "ch12", text: "بعت محصول اللبان في سوق الحصن — اقبض ١٥٠ ر.ع.", act: { kind: "money", amount: 150 } },
+    { id: "ch13", text: "مخالفة سرعة على طريق مسقط السريع — ادفع ٢٥ ر.ع.", act: { kind: "money", amount: -25 } },
+    { id: "ch14", text: "فزت في سباق الهجن — اقبض ١٠٠ ر.ع.", act: { kind: "money", amount: 100 } },
+    { id: "ch15", text: "مساهمة في مجلس القرية — ادفع ٥٠ ر.ع لكل لاعب.", act: { kind: "payEach", amount: 50 } },
+    { id: "ch16", text: "أرباح مصايد الأسماك — اقبض ٥٠ ر.ع.", act: { kind: "money", amount: 50 } }
+  ];
+  var CHEST = [
+    { id: "cb1", text: "انطلق إلى «البداية» واقبض ٢٠٠ ر.ع.", act: { kind: "move", to: 0, collectGo: true } },
+    { id: "cb2", text: "خطأ في احتساب الرسوم لصالحك — اقبض ٢٠٠ ر.ع.", act: { kind: "money", amount: 200 } },
+    { id: "cb3", text: "عائد بيع فضة إبراء — اقبض ١٠٠ ر.ع.", act: { kind: "money", amount: 100 } },
+    { id: "cb4", text: "رسوم علاج في مستشفى نزوى — ادفع ١٠٠ ر.ع.", act: { kind: "money", amount: -100 } },
+    { id: "cb5", text: "رسوم دراسية — ادفع ٥٠ ر.ع.", act: { kind: "money", amount: -50 } },
+    { id: "cb6", text: "أجرة إرشاد سياحي في وادي شاب — اقبض ٢٥ ر.ع.", act: { kind: "money", amount: 25 } },
+    { id: "cb7", text: "عفوٌ سامٍ — احتفظ بهذه البطاقة للخروج من السجن.", act: { kind: "getOut" } },
+    { id: "cb8", text: "اذهب إلى قلعة الجلالي مباشرة. لا تمرّ بالبداية.", act: { kind: "jail" } },
+    { id: "cb9", text: "العيد الوطني — كل لاعب يهديك ١٠ ر.ع.", act: { kind: "collectEach", amount: 10 } },
+    { id: "cb10", text: "ورثت مزرعة نخيل في المضيبي — اقبض ١٠٠ ر.ع.", act: { kind: "money", amount: 100 } },
+    { id: "cb11", text: "تعويض تأمين على قارب صيد — اقبض ٢٠ ر.ع.", act: { kind: "money", amount: 20 } },
+    { id: "cb12", text: "جائزة مهرجان مسقط — اقبض ١٠ ر.ع.", act: { kind: "money", amount: 10 } },
+    { id: "cb13", text: "ترميم البيوت الطينية: ادفع ٤٠ عن كل بيت و١١٥ عن كل قلعة.", act: { kind: "repairs", perHouse: 40, perHotel: 115 } },
+    { id: "cb14", text: "ضريبة أرباح تجارية — ادفع ١٥٠ ر.ع.", act: { kind: "money", amount: -150 } },
+    { id: "cb15", text: "بعت خشب سفينة قديمة في صور — اقبض ٥٠ ر.ع.", act: { kind: "money", amount: 50 } },
+    { id: "cb16", text: "زكاة المال — ادفع ٧٥ ر.ع.", act: { kind: "money", amount: -75 } }
+  ];
+  var CARD_BY_ID = {};
+  for (const c of [...CHANCE, ...CHEST]) CARD_BY_ID[c.id] = c;
+  var DECK_NAME = { chance: "بطاقة الخنجر", chest: "صندوق الفَلَج" };
+
+  // shared/rng.js
+  function nextFloat(state2) {
+    let t = state2.rng = state2.rng + 1831565813 >>> 0;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  var nextInt = (state2, n) => Math.floor(nextFloat(state2) * n);
+  var rollDie = (state2) => nextInt(state2, 6) + 1;
+  function shuffle(state2, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = nextInt(state2, i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // shared/engine.js
+  var LOG_LIMIT = 80;
+  var clone = (s) => typeof structuredClone === "function" ? structuredClone(s) : JSON.parse(JSON.stringify(s));
+  function createGame({ seats, seed = 12345, maxTurns = 0 }) {
+    const state2 = {
+      seed,
+      rng: seed >>> 0,
+      maxTurns,
+      // 0 = بلا حد؛ وإلا تنتهي المباراة بالأثرى عند بلوغ الحد
+      players: seats.map((s, idx) => ({
+        id: s.id,
+        name: s.name,
+        token: s.token,
+        isBot: !!s.isBot,
+        botLevel: s.botLevel || "normal",
+        seat: idx,
+        cash: START_CASH,
+        pos: 0,
+        jail: false,
+        jailTurns: 0,
+        getOut: 0,
+        bankrupt: false,
+        connected: true,
+        lastTradeTurn: -1
+        // يمنع البوت من تكرار العرض نفسه في الدور الواحد
+      })),
+      props: {},
+      bank: { houses: MAX_HOUSES, hotels: MAX_HOTELS },
+      decks: { chance: [], chest: [] },
+      turn: 0,
+      phase: "roll",
+      dice: null,
+      doubles: 0,
+      rollAgain: false,
+      pendingBuy: null,
+      // رقم المربع المعروض للشراء
+      auction: null,
+      rentMultiplier: 1,
+      // تضاعف مؤقت بفعل بطاقة
+      debts: [],
+      // [{ pid, amount, to, reason }]
+      trades: [],
+      lastCard: null,
+      log: [],
+      winner: null,
+      turnCount: 0,
+      startedAt: 0
+    };
+    for (const i of OWNABLE) state2.props[i] = { owner: null, houses: 0, mortgaged: false };
+    state2.decks.chance = shuffle(state2, CHANCE.map((c) => c.id));
+    state2.decks.chest = shuffle(state2, CHEST.map((c) => c.id));
+    log(state2, `بدأت اللعبة — الدور على ${state2.players[0].name}`);
+    return state2;
+  }
+  var playerById = (state2, id) => state2.players.find((p) => p.id === id) || null;
+  var currentPlayer = (state2) => state2.players[state2.turn];
+  var activePlayers = (state2) => state2.players.filter((p) => !p.bankrupt);
+  var debtOf = (state2, pid) => state2.debts.find((d) => d.pid === pid) || null;
+  function ownsGroup(state2, pid, group) {
+    return GROUP_MEMBERS[group].every((i) => state2.props[i].owner === pid);
+  }
+  function countOwned(state2, pid, indexes) {
+    return indexes.filter((i) => state2.props[i].owner === pid).length;
+  }
+  function groupHouses(state2, group) {
+    return GROUP_MEMBERS[group].reduce((n, i) => n + state2.props[i].houses, 0);
+  }
+  function rentFor(state2, index, diceSum = 0, multiplier = 1) {
+    const sq = square(index);
+    const st = state2.props[index];
+    if (!st || !st.owner || st.mortgaged) return 0;
+    if (sq.type === "prop") {
+      let rent = st.houses > 0 ? sq.rent[st.houses] : sq.rent[0];
+      if (st.houses === 0 && ownsGroup(state2, st.owner, sq.group)) rent *= 2;
+      return rent * multiplier;
+    }
+    if (sq.type === "rail") {
+      const n = countOwned(state2, st.owner, RAIL_INDEXES);
+      return n ? RAIL_RENT[n - 1] * multiplier : 0;
+    }
+    if (sq.type === "utility") {
+      const n = countOwned(state2, st.owner, UTILITY_INDEXES);
+      const mult = multiplier > 1 ? multiplier : UTILITY_MULT[Math.max(0, n - 1)] || 0;
+      return diceSum * mult;
+    }
+    return 0;
+  }
+  function netWorth(state2, pid) {
+    const p = playerById(state2, pid);
+    if (!p) return 0;
+    let total = p.cash;
+    for (const i of OWNABLE) {
+      const st = state2.props[i];
+      if (st.owner !== pid) continue;
+      total += st.mortgaged ? mortgageValue(i) : square(i).price;
+      if (st.houses) {
+        const sq = square(i);
+        const houses = st.houses === 5 ? 5 : st.houses;
+        total += Math.floor(houses * sq.house / 2);
+      }
+    }
+    return total;
+  }
+  function canBuildOn(state2, pid, index) {
+    const sq = square(index);
+    if (sq.type !== "prop") return false;
+    const st = state2.props[index];
+    if (st.owner !== pid || st.mortgaged || st.houses >= 5) return false;
+    if (!ownsGroup(state2, pid, sq.group)) return false;
+    if (GROUP_MEMBERS[sq.group].some((i) => state2.props[i].mortgaged)) return false;
+    const min = Math.min(...GROUP_MEMBERS[sq.group].map((i) => state2.props[i].houses));
+    if (st.houses > min) return false;
+    if (st.houses === 4) return state2.bank.hotels > 0;
+    return state2.bank.houses > 0;
+  }
+  function canSellHouseOn(state2, pid, index) {
+    const sq = square(index);
+    if (sq.type !== "prop") return false;
+    const st = state2.props[index];
+    if (st.owner !== pid || st.houses === 0) return false;
+    const max = Math.max(...GROUP_MEMBERS[sq.group].map((i) => state2.props[i].houses));
+    if (st.houses < max) return false;
+    if (st.houses === 5 && state2.bank.houses < 4) return false;
+    return true;
+  }
+  function canMortgage(state2, pid, index) {
+    const st = state2.props[index];
+    if (!st || st.owner !== pid || st.mortgaged) return false;
+    const sq = square(index);
+    if (sq.type === "prop" && groupHouses(state2, sq.group) > 0) return false;
+    return true;
+  }
+  function canUnmortgage(state2, pid, index) {
+    const st = state2.props[index];
+    const p = playerById(state2, pid);
+    return !!st && st.owner === pid && st.mortgaged && p.cash >= unmortgageCost(index);
+  }
+  function log(state2, text) {
+    state2.log.push({ n: state2.log.length, text });
+    if (state2.log.length > LOG_LIMIT) state2.log.shift();
+  }
+  function emit(events, ev) {
+    events.push(ev);
+  }
+  function charge(state2, events, pid, amount, toPid, reason) {
+    const p = playerById(state2, pid);
+    if (amount <= 0) return true;
+    if (p.cash >= amount) {
+      p.cash -= amount;
+      if (toPid) playerById(state2, toPid).cash += amount;
+      emit(events, { type: "money", pid, delta: -amount, to: toPid || null, reason });
+      return true;
+    }
+    state2.debts.push({ pid, amount, to: toPid || null, reason });
+    emit(events, { type: "debt", pid, amount, to: toPid || null, reason });
+    log(state2, `${p.name} لا يملك ${amount} ر.ع — عليه تدبير المبلغ أو إعلان الإفلاس`);
+    return false;
+  }
+  function credit(state2, events, pid, amount, reason) {
+    if (amount <= 0) return;
+    playerById(state2, pid).cash += amount;
+    emit(events, { type: "money", pid, delta: amount, to: null, reason });
+  }
+  function returnBuildings(state2, index) {
+    const st = state2.props[index];
+    if (st.houses === 5) {
+      state2.bank.hotels += 1;
+    } else {
+      state2.bank.houses += st.houses;
+    }
+    st.houses = 0;
+  }
+  function transferProperty(state2, index, toPid) {
+    returnBuildings(state2, index);
+    state2.props[index].owner = toPid;
+  }
+  function moveTo(state2, events, pid, target, { collectGo = true, direct = false } = {}) {
+    const p = playerById(state2, pid);
+    const from = p.pos;
+    const passedGo = !direct && target < from;
+    p.pos = target;
+    emit(events, { type: "move", pid, from, to: target, direct });
+    if (passedGo && collectGo) {
+      credit(state2, events, pid, GO_SALARY, "go");
+      log(state2, `${p.name} مرّ بالبداية وقبض ${GO_SALARY} ر.ع`);
+    }
+  }
+  function sendToJail(state2, events, pid) {
+    const p = playerById(state2, pid);
+    p.pos = JAIL_INDEX;
+    p.jail = true;
+    p.jailTurns = 0;
+    state2.doubles = 0;
+    state2.rollAgain = false;
+    emit(events, { type: "jail", pid });
+    log(state2, `${p.name} إلى قلعة الجلالي!`);
+  }
+  function findNearest(from, indexes) {
+    for (let step2 = 1; step2 <= 40; step2++) {
+      const i = (from + step2) % 40;
+      if (indexes.includes(i)) return i;
+    }
+    return indexes[0];
+  }
+  function resolveLanding(state2, events, pid, diceSum, depth = 0) {
+    if (depth > 3) return;
+    const p = playerById(state2, pid);
+    const index = p.pos;
+    const sq = square(index);
+    emit(events, { type: "land", pid, index });
+    if (isOwnable(index)) {
+      const st = state2.props[index];
+      if (!st.owner) {
+        state2.pendingBuy = index;
+        state2.phase = "buy";
+        return;
+      }
+      if (st.owner === pid) {
+        log(state2, `${p.name} وقف على ملكه: ${sq.name}`);
+        return;
+      }
+      if (st.mortgaged) {
+        log(state2, `${sq.name} مرهون — لا إيجار`);
+        return;
+      }
+      const owner = playerById(state2, st.owner);
+      const rent = rentFor(state2, index, diceSum, state2.rentMultiplier || 1);
+      state2.rentMultiplier = 1;
+      log(state2, `${p.name} يدفع إيجار ${sq.name} إلى ${owner.name}: ${rent} ر.ع`);
+      emit(events, { type: "rent", pid, to: owner.id, index, amount: rent });
+      charge(state2, events, pid, rent, owner.id, "rent");
+      return;
+    }
+    switch (sq.type) {
+      case "tax":
+        log(state2, `${p.name} يدفع ${sq.name}: ${sq.amount} ر.ع`);
+        charge(state2, events, pid, sq.amount, null, "tax");
+        break;
+      case "gotojail":
+        sendToJail(state2, events, pid);
+        break;
+      case "chance":
+        drawCard(state2, events, pid, "chance", diceSum, depth);
+        break;
+      case "chest":
+        drawCard(state2, events, pid, "chest", diceSum, depth);
+        break;
+      case "go":
+        log(state2, `${p.name} على مربع البداية`);
+        break;
+      case "parking":
+        log(state2, `${p.name} يستريح في مخيّم رمال الشرقية`);
+        break;
+      case "jail":
+        if (!p.jail) log(state2, `${p.name} في زيارة لقلعة الجلالي`);
+        break;
+    }
+  }
+  function drawCard(state2, events, pid, deck, diceSum, depth) {
+    const p = playerById(state2, pid);
+    const queue = state2.decks[deck];
+    if (!queue.length) state2.decks[deck] = shuffle(state2, (deck === "chance" ? CHANCE : CHEST).map((c) => c.id));
+    const id = state2.decks[deck].shift();
+    const card = CARD_BY_ID[id];
+    state2.lastCard = { deck, id, text: card.text, pid };
+    emit(events, { type: "card", deck, pid, text: card.text, id });
+    log(state2, `${DECK_NAME[deck]}: ${card.text}`);
+    const act = card.act;
+    const putBack = () => state2.decks[deck].push(id);
+    switch (act.kind) {
+      case "money":
+        if (act.amount >= 0) credit(state2, events, pid, act.amount, "card");
+        else charge(state2, events, pid, -act.amount, null, "card");
+        putBack();
+        break;
+      case "collectEach": {
+        putBack();
+        for (const other of state2.players) {
+          if (other.id === pid || other.bankrupt) continue;
+          charge(state2, events, other.id, act.amount, pid, "card");
+        }
+        break;
+      }
+      case "payEach": {
+        putBack();
+        for (const other of state2.players) {
+          if (other.id === pid || other.bankrupt) continue;
+          charge(state2, events, pid, act.amount, other.id, "card");
+        }
+        break;
+      }
+      case "move":
+        putBack();
+        moveTo(state2, events, pid, act.to, { collectGo: act.collectGo !== false });
+        resolveLanding(state2, events, pid, diceSum, depth + 1);
+        break;
+      case "back": {
+        putBack();
+        const target = (p.pos - act.steps + 40) % 40;
+        p.pos = target;
+        emit(events, { type: "move", pid, from: (target + act.steps) % 40, to: target, direct: true });
+        resolveLanding(state2, events, pid, diceSum, depth + 1);
+        break;
+      }
+      case "nearest": {
+        putBack();
+        const list = act.target === "rail" ? RAIL_INDEXES : UTILITY_INDEXES;
+        const target = findNearest(p.pos, list);
+        state2.rentMultiplier = act.mult;
+        moveTo(state2, events, pid, target, { collectGo: true });
+        let sum = diceSum;
+        if (act.target === "utility") {
+          const d1 = rollDie(state2), d2 = rollDie(state2);
+          sum = d1 + d2;
+          state2.dice = [d1, d2];
+          emit(events, { type: "dice", pid, dice: [d1, d2], extra: true });
+        }
+        resolveLanding(state2, events, pid, sum, depth + 1);
+        state2.rentMultiplier = 1;
+        break;
+      }
+      case "jail":
+        putBack();
+        sendToJail(state2, events, pid);
+        break;
+      case "getOut":
+        p.getOut += 1;
+        emit(events, { type: "getOutCard", pid });
+        break;
+      case "repairs": {
+        putBack();
+        let houses = 0, hotels = 0;
+        for (const i of OWNABLE) {
+          const st = state2.props[i];
+          if (st.owner !== pid) continue;
+          if (st.houses === 5) hotels++;
+          else houses += st.houses;
+        }
+        const bill = houses * act.perHouse + hotels * act.perHotel;
+        if (bill > 0) {
+          log(state2, `فاتورة الصيانة: ${bill} ر.ع`);
+          charge(state2, events, pid, bill, null, "card");
+        } else log(state2, "لا مبانٍ لديك — لا فاتورة");
+        break;
+      }
+    }
+  }
+  function bankruptPlayer(state2, events, pid, creditorId) {
+    const p = playerById(state2, pid);
+    p.bankrupt = true;
+    p.jail = false;
+    state2.debts = state2.debts.filter((d) => d.pid !== pid);
+    state2.trades = state2.trades.filter((t) => t.from !== pid && t.to !== pid);
+    const owned = OWNABLE.filter((i) => state2.props[i].owner === pid);
+    if (creditorId) {
+      const creditor = playerById(state2, creditorId);
+      creditor.cash += p.cash;
+      let fee = 0;
+      for (const i of owned) {
+        transferProperty(state2, i, creditorId);
+        if (state2.props[i].mortgaged) fee += unmortgageCost(i) - mortgageValue(i);
+      }
+      creditor.getOut += p.getOut;
+      if (fee > 0) {
+        const pay = Math.min(fee, creditor.cash);
+        creditor.cash -= pay;
+        log(state2, `${creditor.name} دفع ${pay} ر.ع رسوم العقارات المرهونة`);
+      }
+      log(state2, `${p.name} أفلس! انتقلت أملاكه إلى ${creditor.name}`);
+    } else {
+      for (const i of owned) {
+        returnBuildings(state2, i);
+        state2.props[i] = { owner: null, houses: 0, mortgaged: false };
+      }
+      log(state2, `${p.name} أفلس! عادت أملاكه إلى البنك`);
+    }
+    p.cash = 0;
+    p.getOut = 0;
+    emit(events, { type: "bankrupt", pid, to: creditorId || null });
+    const left = activePlayers(state2);
+    if (left.length === 1) {
+      state2.winner = left[0].id;
+      state2.phase = "ended";
+      log(state2, `🏆 ${left[0].name} يفوز بلعبة مِلْك عُمان!`);
+      emit(events, { type: "win", pid: left[0].id });
+    } else if (state2.players[state2.turn].bankrupt) {
+      advanceTurn(state2, events);
+    }
+  }
+  function settleDebts(state2, events) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const debt of [...state2.debts]) {
+        const p = playerById(state2, debt.pid);
+        if (p.bankrupt) {
+          state2.debts = state2.debts.filter((d) => d !== debt);
+          changed = true;
+          continue;
+        }
+        if (p.cash >= debt.amount) {
+          p.cash -= debt.amount;
+          if (debt.to) playerById(state2, debt.to).cash += debt.amount;
+          state2.debts = state2.debts.filter((d) => d !== debt);
+          emit(events, { type: "money", pid: debt.pid, delta: -debt.amount, to: debt.to, reason: debt.reason });
+          log(state2, `${p.name} سدّد ${debt.amount} ر.ع`);
+          changed = true;
+        }
+      }
+    }
+  }
+  function advanceTurn(state2, events) {
+    if (state2.phase === "ended") return;
+    state2.dice = null;
+    state2.doubles = 0;
+    state2.rollAgain = false;
+    state2.pendingBuy = null;
+    state2.rentMultiplier = 1;
+    state2.trades = [];
+    for (let step2 = 1; step2 <= state2.players.length; step2++) {
+      const next = (state2.turn + step2) % state2.players.length;
+      if (!state2.players[next].bankrupt) {
+        state2.turn = next;
+        break;
+      }
+    }
+    state2.turnCount += 1;
+    if (state2.maxTurns && state2.turnCount >= state2.maxTurns) {
+      endByWealth(state2, events);
+      return;
+    }
+    state2.phase = "roll";
+    const p = currentPlayer(state2);
+    emit(events, { type: "turn", pid: p.id });
+    log(state2, `الدور على ${p.name}`);
+  }
+  function endByWealth(state2, events) {
+    const ranked = activePlayers(state2).map((p) => ({ id: p.id, name: p.name, worth: netWorth(state2, p.id) })).sort((a, b) => b.worth - a.worth);
+    state2.winner = ranked[0].id;
+    state2.phase = "ended";
+    state2.standings = ranked;
+    log(state2, `انتهت المباراة بالنقاط — 🏆 ${ranked[0].name} بثروة ${ranked[0].worth} ر.ع`);
+    emit(events, { type: "win", pid: ranked[0].id, byWealth: true, standings: ranked });
+  }
+  function startAuction(state2, events, index) {
+    const bidders = activePlayers(state2).map((p) => p.id);
+    state2.auction = {
+      index,
+      active: bidders,
+      turn: 0,
+      high: 0,
+      highBidder: null,
+      passed: []
+    };
+    state2.pendingBuy = null;
+    state2.phase = "auction";
+    log(state2, `مزاد على ${square(index).name} — المزايدة تبدأ من ١٠ ر.ع`);
+    emit(events, { type: "auctionStart", index });
+  }
+  function auctionNext(state2, events) {
+    const a = state2.auction;
+    const remaining = a.active.filter((id) => !a.passed.includes(id));
+    if (remaining.length === 0) {
+      log(state2, `لم يزايد أحد على ${square(a.index).name}`);
+      emit(events, { type: "auctionEnd", index: a.index, winner: null, amount: 0 });
+      state2.auction = null;
+      state2.phase = "action";
+      return;
+    }
+    if (remaining.length === 1 && a.highBidder === remaining[0]) {
+      const winner = playerById(state2, remaining[0]);
+      winner.cash -= a.high;
+      state2.props[a.index].owner = winner.id;
+      log(state2, `${winner.name} فاز بمزاد ${square(a.index).name} بمبلغ ${a.high} ر.ع`);
+      emit(events, { type: "auctionEnd", index: a.index, winner: winner.id, amount: a.high });
+      state2.auction = null;
+      state2.phase = "action";
+      return;
+    }
+    for (let step2 = 1; step2 <= a.active.length; step2++) {
+      const idx = (a.turn + step2) % a.active.length;
+      if (!a.passed.includes(a.active[idx])) {
+        a.turn = idx;
+        break;
+      }
+    }
+    emit(events, { type: "auctionTurn", pid: a.active[a.turn] });
+  }
+  var auctionBidder = (state2) => state2.auction ? state2.auction.active[state2.auction.turn] : null;
+  function legalActions(state2, pid) {
+    const out = [];
+    if (state2.phase === "ended") return out;
+    const p = playerById(state2, pid);
+    if (!p || p.bankrupt) return out;
+    const isTurn = currentPlayer(state2).id === pid;
+    const myDebt = debtOf(state2, pid);
+    if (myDebt) {
+      out.push({ type: "DECLARE_BANKRUPT" });
+    } else if (state2.phase === "auction") {
+      if (auctionBidder(state2) === pid) {
+        out.push({ type: "BID" }, { type: "PASS_BID" });
+      }
+    } else if (isTurn && state2.debts.length === 0) {
+      if (state2.phase === "roll") {
+        out.push({ type: "ROLL" });
+        if (p.jail) {
+          if (p.cash >= JAIL_FINE) out.push({ type: "PAY_BAIL" });
+          if (p.getOut > 0) out.push({ type: "USE_JAIL_CARD" });
+        }
+      } else if (state2.phase === "buy") {
+        const price = square(state2.pendingBuy).price;
+        if (p.cash >= price) out.push({ type: "BUY" });
+        out.push({ type: "AUCTION" });
+      } else if (state2.phase === "action") {
+        out.push({ type: "END_TURN" });
+      }
+    }
+    if (state2.phase !== "auction") {
+      for (const i of OWNABLE) {
+        if (state2.props[i].owner !== pid) continue;
+        if (!myDebt && canBuildOn(state2, pid, i) && p.cash >= square(i).house) out.push({ type: "BUILD", index: i });
+        if (canSellHouseOn(state2, pid, i)) out.push({ type: "SELL_HOUSE", index: i });
+        if (canMortgage(state2, pid, i)) out.push({ type: "MORTGAGE", index: i });
+        if (!myDebt && canUnmortgage(state2, pid, i)) out.push({ type: "UNMORTGAGE", index: i });
+      }
+      out.push({ type: "PROPOSE_TRADE" });
+      for (const t of state2.trades) if (t.to === pid) out.push({ type: "RESPOND_TRADE", tradeId: t.id });
+    }
+    return out;
+  }
+  function applyAction(state2, pid, action) {
+    const events = [];
+    const next = clone(state2);
+    const err = (m) => ({ state: state2, events: [], error: m });
+    if (next.phase === "ended") return err("انتهت اللعبة");
+    const p = playerById(next, pid);
+    if (!p) return err("لاعب غير معروف");
+    if (p.bankrupt) return err("اللاعب مفلس");
+    const isTurn = currentPlayer(next).id === pid;
+    const myDebt = debtOf(next, pid);
+    const managing = ["BUILD", "SELL_HOUSE", "MORTGAGE", "UNMORTGAGE", "PROPOSE_TRADE", "RESPOND_TRADE", "CANCEL_TRADE"];
+    if (!managing.includes(action.type) && next.debts.length > 0 && action.type !== "DECLARE_BANKRUPT") {
+      if (!myDebt) return err("هناك دَين معلّق — انتظر تسويته");
+    }
+    switch (action.type) {
+      /* ── رمي النرد ── */
+      case "ROLL": {
+        if (!isTurn || next.phase !== "roll") return err("ليس وقت الرمي");
+        const d1 = rollDie(next), d2 = rollDie(next);
+        const sum = d1 + d2;
+        const isDouble = d1 === d2;
+        next.dice = [d1, d2];
+        emit(events, { type: "dice", pid, dice: [d1, d2] });
+        log(next, `${p.name} رمى ${d1} و ${d2}`);
+        if (p.jail) {
+          if (isDouble) {
+            p.jail = false;
+            p.jailTurns = 0;
+            log(next, `${p.name} خرج من السجن برمية مزدوجة`);
+            moveTo(next, events, pid, (p.pos + sum) % 40);
+            resolveLanding(next, events, pid, sum);
+          } else {
+            p.jailTurns += 1;
+            if (p.jailTurns >= 3) {
+              log(next, `${p.name} أمضى ثلاثة أدوار — يدفع الكفالة ${JAIL_FINE} ر.ع`);
+              charge(next, events, pid, JAIL_FINE, null, "bail");
+              p.jail = false;
+              p.jailTurns = 0;
+              moveTo(next, events, pid, (p.pos + sum) % 40);
+              resolveLanding(next, events, pid, sum);
+            } else {
+              log(next, `${p.name} ما زال في قلعة الجلالي (${p.jailTurns}/٣)`);
+            }
+          }
+          if (next.phase === "roll") next.phase = "action";
+          next.rollAgain = false;
+          break;
+        }
+        if (isDouble) {
+          next.doubles += 1;
+          if (next.doubles >= 3) {
+            log(next, `${p.name} رمى ثلاث مزدوجات متتالية!`);
+            sendToJail(next, events, pid);
+            next.phase = "action";
+            break;
+          }
+        } else next.doubles = 0;
+        moveTo(next, events, pid, (p.pos + sum) % 40);
+        resolveLanding(next, events, pid, sum);
+        next.rollAgain = isDouble && !p.jail;
+        if (next.phase === "roll") next.phase = "action";
+        break;
+      }
+      case "PAY_BAIL": {
+        if (!isTurn || next.phase !== "roll" || !p.jail) return err("غير ممكن الآن");
+        if (p.cash < JAIL_FINE) return err("لا يكفي الرصيد");
+        p.cash -= JAIL_FINE;
+        p.jail = false;
+        p.jailTurns = 0;
+        emit(events, { type: "money", pid, delta: -JAIL_FINE, to: null, reason: "bail" });
+        log(next, `${p.name} دفع الكفالة وخرج من السجن`);
+        break;
+      }
+      case "USE_JAIL_CARD": {
+        if (!isTurn || next.phase !== "roll" || !p.jail) return err("غير ممكن الآن");
+        if (p.getOut < 1) return err("لا تملك بطاقة خروج");
+        p.getOut -= 1;
+        p.jail = false;
+        p.jailTurns = 0;
+        log(next, `${p.name} استخدم بطاقة العفو وخرج من السجن`);
+        emit(events, { type: "useCard", pid });
+        break;
+      }
+      /* ── الشراء أو المزاد ── */
+      case "BUY": {
+        if (!isTurn || next.phase !== "buy") return err("لا يوجد عقار معروض");
+        const index = next.pendingBuy;
+        const sq = square(index);
+        if (p.cash < sq.price) return err("لا يكفي الرصيد");
+        p.cash -= sq.price;
+        next.props[index].owner = pid;
+        next.pendingBuy = null;
+        next.phase = "action";
+        emit(events, { type: "buy", pid, index, amount: sq.price });
+        log(next, `${p.name} اشترى ${sq.name} بـ ${sq.price} ر.ع`);
+        break;
+      }
+      case "AUCTION": {
+        if (!isTurn || next.phase !== "buy") return err("لا يوجد عقار معروض");
+        startAuction(next, events, next.pendingBuy);
+        break;
+      }
+      case "BID": {
+        if (next.phase !== "auction") return err("لا يوجد مزاد");
+        if (auctionBidder(next) !== pid) return err("ليس دورك في المزاد");
+        const a = next.auction;
+        const amount = Math.floor(action.amount || 0);
+        const min = a.high > 0 ? a.high + 1 : 10;
+        if (amount < min) return err(`أقل مزايدة ${min} ر.ع`);
+        if (amount > p.cash) return err("المبلغ أكبر من رصيدك");
+        a.high = amount;
+        a.highBidder = pid;
+        emit(events, { type: "bid", pid, amount });
+        log(next, `${p.name} زايد بـ ${amount} ر.ع`);
+        auctionNext(next, events);
+        break;
+      }
+      case "PASS_BID": {
+        if (next.phase !== "auction") return err("لا يوجد مزاد");
+        if (auctionBidder(next) !== pid) return err("ليس دورك في المزاد");
+        next.auction.passed.push(pid);
+        log(next, `${p.name} انسحب من المزاد`);
+        auctionNext(next, events);
+        break;
+      }
+      /* ── إدارة الأملاك ── */
+      case "BUILD": {
+        const i = action.index;
+        if (myDebt) return err("سدّد دينك أولًا");
+        if (!canBuildOn(next, pid, i)) return err("لا يمكن البناء هنا");
+        const sq = square(i);
+        if (p.cash < sq.house) return err("لا يكفي الرصيد");
+        const st = next.props[i];
+        p.cash -= sq.house;
+        if (st.houses === 4) {
+          st.houses = 5;
+          next.bank.hotels -= 1;
+          next.bank.houses += 4;
+        } else {
+          st.houses += 1;
+          next.bank.houses -= 1;
+        }
+        emit(events, { type: "build", pid, index: i, houses: st.houses });
+        log(next, `${p.name} بنى في ${sq.name} (${st.houses === 5 ? "قلعة" : st.houses + " بيت"})`);
+        break;
+      }
+      case "SELL_HOUSE": {
+        const i = action.index;
+        if (!canSellHouseOn(next, pid, i)) return err("لا يمكن البيع هنا");
+        const sq = square(i);
+        const st = next.props[i];
+        if (st.houses === 5) {
+          st.houses = 4;
+          next.bank.hotels += 1;
+          next.bank.houses -= 4;
+        } else {
+          st.houses -= 1;
+          next.bank.houses += 1;
+        }
+        p.cash += Math.floor(sq.house / 2);
+        emit(events, { type: "sell", pid, index: i, houses: st.houses });
+        log(next, `${p.name} باع بناءً في ${sq.name} بـ ${Math.floor(sq.house / 2)} ر.ع`);
+        break;
+      }
+      case "MORTGAGE": {
+        const i = action.index;
+        if (!canMortgage(next, pid, i)) return err("لا يمكن الرهن");
+        next.props[i].mortgaged = true;
+        p.cash += mortgageValue(i);
+        emit(events, { type: "mortgage", pid, index: i });
+        log(next, `${p.name} رهن ${square(i).name} بـ ${mortgageValue(i)} ر.ع`);
+        break;
+      }
+      case "UNMORTGAGE": {
+        const i = action.index;
+        if (myDebt) return err("سدّد دينك أولًا");
+        if (!canUnmortgage(next, pid, i)) return err("لا يمكن فك الرهن");
+        p.cash -= unmortgageCost(i);
+        next.props[i].mortgaged = false;
+        emit(events, { type: "unmortgage", pid, index: i });
+        log(next, `${p.name} فكّ رهن ${square(i).name}`);
+        break;
+      }
+      /* ── المقايضة ── */
+      case "PROPOSE_TRADE": {
+        const { to, give = {}, want = {} } = action;
+        const other = playerById(next, to);
+        if (!other || other.bankrupt || other.id === pid) return err("طرف غير صالح");
+        const giveProps = give.props || [], wantProps = want.props || [];
+        if (giveProps.some((i) => next.props[i].owner !== pid)) return err("عقار ليس ملكك");
+        if (wantProps.some((i) => next.props[i].owner !== to)) return err("عقار ليس ملك الطرف الآخر");
+        if ([...giveProps, ...wantProps].some((i) => square(i).type === "prop" && groupHouses(next, square(i).group) > 0))
+          return err("بِع المباني قبل مقايضة عقار من هذه المجموعة");
+        if ((give.cash || 0) > p.cash || (want.cash || 0) > other.cash) return err("نقد غير متوفر");
+        if ((give.cards || 0) > p.getOut || (want.cards || 0) > other.getOut) return err("بطاقات غير متوفرة");
+        const trade = {
+          id: `t${next.log.length}_${pid}_${to}`,
+          from: pid,
+          to,
+          give: { cash: give.cash || 0, props: giveProps, cards: give.cards || 0 },
+          want: { cash: want.cash || 0, props: wantProps, cards: want.cards || 0 }
+        };
+        next.trades = next.trades.filter((t) => !(t.from === pid && t.to === to));
+        next.trades.push(trade);
+        p.lastTradeTurn = next.turnCount;
+        emit(events, { type: "tradeOffer", trade });
+        log(next, `${p.name} عرض مقايضة على ${other.name}`);
+        break;
+      }
+      case "RESPOND_TRADE": {
+        const t = next.trades.find((x) => x.id === action.tradeId);
+        if (!t) return err("عرض غير موجود");
+        if (t.to !== pid) return err("العرض ليس لك");
+        next.trades = next.trades.filter((x) => x.id !== t.id);
+        if (!action.accept) {
+          log(next, `${p.name} رفض المقايضة`);
+          emit(events, { type: "tradeResult", trade: t, accepted: false });
+          break;
+        }
+        const from = playerById(next, t.from);
+        if (t.give.cash > from.cash || t.want.cash > p.cash) return err("النقد لم يعد متوفرًا");
+        if (t.give.props.some((i) => next.props[i].owner !== from.id) || t.want.props.some((i) => next.props[i].owner !== pid))
+          return err("تغيّرت ملكية العقارات");
+        from.cash -= t.give.cash;
+        p.cash += t.give.cash;
+        p.cash -= t.want.cash;
+        from.cash += t.want.cash;
+        from.getOut -= t.give.cards;
+        p.getOut += t.give.cards;
+        p.getOut -= t.want.cards;
+        from.getOut += t.want.cards;
+        for (const i of t.give.props) next.props[i].owner = pid;
+        for (const i of t.want.props) next.props[i].owner = from.id;
+        emit(events, { type: "tradeResult", trade: t, accepted: true });
+        log(next, `تمت المقايضة بين ${from.name} و ${p.name}`);
+        break;
+      }
+      case "CANCEL_TRADE": {
+        next.trades = next.trades.filter((t) => t.id !== action.tradeId || t.from !== pid);
+        break;
+      }
+      /* ── الدين والإفلاس ── */
+      case "DECLARE_BANKRUPT": {
+        if (!myDebt) return err("لا دَين عليك");
+        bankruptPlayer(next, events, pid, myDebt.to);
+        break;
+      }
+      /* ── إنهاء الدور ── */
+      case "END_TURN": {
+        if (!isTurn) return err("ليس دورك");
+        if (next.phase !== "action") return err("أكمل دورك أولًا");
+        if (next.debts.length > 0) return err("هناك دَين معلّق");
+        if (next.rollAgain && !p.jail) {
+          next.rollAgain = false;
+          next.phase = "roll";
+          log(next, `${p.name} يرمي مرة أخرى (مزدوجة)`);
+          emit(events, { type: "rollAgain", pid });
+        } else {
+          advanceTurn(next, events);
+        }
+        break;
+      }
+      default:
+        return err("إجراء غير معروف");
+    }
+    settleDebts(next, events);
+    if (next.phase !== "ended") {
+      const left = activePlayers(next);
+      if (left.length === 1) {
+        next.winner = left[0].id;
+        next.phase = "ended";
+        log(next, `🏆 ${left[0].name} يفوز بلعبة مِلْك عُمان!`);
+        emit(events, { type: "win", pid: left[0].id });
+      }
+    }
+    return { state: next, events, error: null };
+  }
+
+  // public/js/svg.js
+  var P = {
+    sun: '<circle cx="12" cy="12" r="4.4"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8"/></g>',
+    // خنجر عماني: نصل منحنٍ ومقبض وحزام
+    khanjar: '<path d="M12 2.2c1.5 1.6 2.3 3.2 2.3 4.6 0 1.2-.5 2-1 2.6h-2.6c-.5-.6-1-1.4-1-2.6 0-1.4.8-3 2.3-4.6z"/><rect x="9.6" y="9.8" width="4.8" height="2.1" rx=".7"/><path d="M10.2 12.4h3.6c1.9 2.1 2.9 4.3 2.9 6.4 0 1.6-.9 2.8-2.4 3.3.7-1.5.9-3 .5-4.4-.4-1.5-1.4-2.9-3-4.2-1.5 1.3-2.5 2.7-2.9 4.2-.4 1.4-.2 2.9.5 4.4-1.5-.5-2.4-1.7-2.4-3.3 0-2.1 1-4.3 2.9-6.4z"/>',
+    // برج قلعة بشرفات
+    fort: '<path d="M4 21V9h2V7h2v2h2V6.4h4V9h2V7h2v2h2v12z"/><rect x="10.4" y="14" width="3.2" height="7" fill="#0000" stroke="currentColor" stroke-width="1.3"/><path d="M7.2 11.4h2v2.4h-2zM14.8 11.4h2v2.4h-2z" fill="#0000" stroke="currentColor" stroke-width="1.1"/>',
+    // سفينة غنجة بشراع مثلث
+    dhow: '<path d="M12.6 3.2 19 15.2h-6.4zM11.4 6.6v8.6H6.2z"/><path d="M2.6 17.2h18.8c-.9 2.6-3.4 4-7.4 4h-4c-4 0-6.5-1.4-7.4-4z"/>',
+    // نخلة
+    palm: '<path d="M11.2 12.6h1.9c.5 3 1.3 5.9 2.5 8.6h-2.2c-1-2.6-1.7-5.4-2.2-8.6z"/><path d="M12 4.4c2.6 0 4.6 1.3 6 3.8-1.6-1.2-3.2-1.5-4.8-.9 2.4.7 4 2.3 4.8 4.9-1.8-1.9-3.7-2.7-5.6-2.4 1.9 1.3 3 3.1 3.4 5.4-1.4-2.2-2.7-3.4-3.8-3.6-1.1.2-2.4 1.4-3.8 3.6.4-2.3 1.5-4.1 3.4-5.4-1.9-.3-3.8.5-5.6 2.4.8-2.6 2.4-4.2 4.8-4.9-1.6-.6-3.2-.3-4.8.9 1.4-2.5 3.4-3.8 6-3.8z"/>',
+    // مبخرة لبان بدخان
+    incense: '<path d="M7.4 13h9.2l-1 6.4a1.6 1.6 0 0 1-1.6 1.4h-4a1.6 1.6 0 0 1-1.6-1.4z"/><rect x="6.4" y="10.8" width="11.2" height="2" rx=".8"/><path d="M12 9.4c-1.6-1.2-1.6-2.4 0-3.6-1.8.6-2.4 2-1 3.6z" opacity=".85"/><path d="M14.8 9.2c-1.2-1.4-.9-2.6.8-3.6-2 .2-2.9 1.6-1.8 3.6z" opacity=".6"/>',
+    // قبة ومئذنة
+    mosque: '<path d="M12 3.6c2.2 1.8 3.4 3.7 3.4 5.6 0 1.2-.4 2.2-1.2 3H9.8c-.8-.8-1.2-1.8-1.2-3 0-1.9 1.2-3.8 3.4-5.6z"/><path d="M5 21v-7.2c0-.9.5-1.4 1.4-1.4h11.2c.9 0 1.4.5 1.4 1.4V21z"/><rect x="2.6" y="8.6" width="1.9" height="12.4" rx=".7"/><rect x="19.5" y="8.6" width="1.9" height="12.4" rx=".7"/><path d="M10.6 21v-3.4a1.4 1.4 0 0 1 2.8 0V21z" fill="#0000" stroke="currentColor" stroke-width="1.2"/>',
+    // كثبان رملية
+    dune: '<path d="M2 18c2.6-3.4 4.8-5.1 6.6-5.1 1.9 0 3.4 1.2 4.6 3.5 1-1.5 2.1-2.2 3.2-2.2 1.4 0 3 1.3 5.6 3.8z"/><path d="M2 20h20v1.4H2z" opacity=".55"/>',
+    // فَلَج: قناة ماء متدرّجة
+    falaj: '<path d="M3 8h18v2.6H3zM5.4 12.4h13.2V15H5.4zM8 16.8h8v2.6H8z" opacity=".95"/><path d="M4 5.4c1.8 1 3.6 1 5.4 0s3.6-1 5.4 0 3.6 1 5.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    // قطرة ماء
+    water: '<path d="M12 2.8c3.4 4.2 5.2 7.4 5.2 9.8a5.2 5.2 0 0 1-10.4 0c0-2.4 1.8-5.6 5.2-9.8z"/>',
+    // صاعقة كهرباء
+    bolt: '<path d="M13.6 2.4 5.8 13.4h4.8L9.8 21.6 18.4 10h-5.2z"/>',
+    // سوق: مظلات وأقواس
+    souq: '<path d="M3 10.4c1.2-3 3.6-4.6 7.2-4.6h3.6c3.6 0 6 1.6 7.2 4.6z"/><rect x="4.6" y="11.8" width="14.8" height="9.2" rx="1.2" fill="#0000" stroke="currentColor" stroke-width="1.4"/><path d="M9 21v-4.2a3 3 0 0 1 6 0V21z"/>',
+    // سمكة
+    fish: '<path d="M3.4 12c3-3.6 6-5.4 9-5.4 2.6 0 4.8 1.3 6.6 3.8l2.6-2.2v7.6l-2.6-2.2c-1.8 2.5-4 3.8-6.6 3.8-3 0-6-1.8-9-5.4z"/><circle cx="9" cy="10.6" r="1.1" fill="#0000" stroke="currentColor" stroke-width="1.1"/>',
+    // سلحفاة
+    turtle: '<path d="M4.6 15.4c0-4 3.3-6.6 7.4-6.6s7.4 2.6 7.4 6.6z"/><path d="M12 8.8V15.4M7.6 10.6l1.8 4.8M16.4 10.6l-1.8 4.8" stroke="#0000" stroke-width="1"/><circle cx="20.4" cy="12.4" r="1.9"/><path d="M5.6 16.8h2.2v2.6H5.6zM16.2 16.8h2.2v2.6h-2.2z"/>',
+    // جبل وجُرف
+    cliff: '<path d="M2 19.6 9 7.2l4 6.6 2.6-3.8 6.4 9.6z"/><path d="M9 7.2 6.4 11.6h5.2z" opacity=".5"/>',
+    // جرّة فخار
+    pottery: '<path d="M9.4 4.6h5.2v2.2H9.4z"/><path d="M12 6.8c3.6 1.6 5.4 4.1 5.4 7.5 0 3.6-1.8 5.7-5.4 6.3-3.6-.6-5.4-2.7-5.4-6.3 0-3.4 1.8-5.9 5.4-7.5z"/><path d="M7.4 13.4h9.2" fill="none" stroke="#0000" stroke-width="1.2"/>',
+    // بيت طيني
+    house: '<path d="M12 3.6 21.4 11H18v10H6V11H2.6z"/><rect x="10.2" y="14.4" width="3.6" height="6.6" fill="#0000" stroke="currentColor" stroke-width="1.2"/>',
+    // خيمة
+    tent: '<path d="M12 3.6 22 20.4H2z"/><path d="M12 8.6 16.4 20.4h-8.8z" fill="#0000" stroke="currentColor" stroke-width="1.3"/>',
+    // طائرة
+    plane: '<path d="M21.2 12.4 14 13.8l-2.6 6.8H9.6l1-6.4-4.4.9-1.2 2.3H3.4l1.1-3.6-1.1-3.6h1.6l1.2 2.3 4.4.9-1-6.4h1.8L14 10.2z"/>',
+    // أصفاد (اذهب إلى السجن)
+    cuffs: '<circle cx="7" cy="15.4" r="4.6" fill="#0000" stroke="currentColor" stroke-width="2.2"/><circle cx="17" cy="15.4" r="4.6" fill="#0000" stroke="currentColor" stroke-width="2.2"/><path d="M9.4 8.2h5.2v3.4H9.4z"/>',
+    // ختم رسمي (ضرائب)
+    seal: '<circle cx="12" cy="12" r="7.6" fill="#0000" stroke="currentColor" stroke-width="2"/><path d="M12 6.6l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-2-3.5 2 .8-3.9-2.9-2.7 3.9-.5z"/>',
+    // جمل
+    camel: '<path d="M4.4 16.6c0-2 .7-3.4 2-4.2.8-2 2.2-3 4.2-3 1.4 0 2.5.5 3.3 1.5.9-1 2-1.5 3.3-1.5 2.1 0 3.4 1.1 4 3.3l1.4 1.1-1.6.5.3 2.3h-1.8l-.5-2h-2.2l-.6 4.6h-1.9l.5-4.6h-3.9l-.6 4.6H8.4l.5-4.6H6.6l-.5 2H4.3z"/><path d="M18.6 8.4c.7-1.4 1.6-2 2.7-1.8-.5.9-.6 1.8-.3 2.6z"/>',
+    // دلّة قهوة
+    dallah: '<path d="M8 8.6h6.4c2.6 0 4 1.7 4 5 0 3.6-1.3 6-4 7.2H9.4C7 19.6 6 17.2 6 13.8c0-2.5.7-4.2 2-5.2z"/><path d="M14.4 10.4c2.4.3 3.6 1.5 3.6 3.6s-1.2 3.3-3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 8.6 6.6 5.4l3.8 1.5z"/><rect x="9.6" y="3.4" width="3.2" height="1.8" rx=".7"/>',
+    // صقر
+    falcon: '<path d="M12 4.6c1.9 0 3.2 1.1 3.9 3.2l4.5 2.4-4 .6 1.6 3.4-3.4-1.4-.8 8.6h-3.6l-.8-8.6-3.4 1.4L7.6 10.8l-4-.6L8.1 7.8C8.8 5.7 10.1 4.6 12 4.6z"/>',
+    // نرد
+    dice: '<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3.4" fill="#0000" stroke="currentColor" stroke-width="2"/><circle cx="8.4" cy="8.4" r="1.7"/><circle cx="15.6" cy="15.6" r="1.7"/><circle cx="12" cy="12" r="1.7"/>'
+  };
+  var CORNER_MEDALLION = `
+<svg viewBox="0 0 120 120" aria-hidden="true" class="medallion">
+  <defs>
+    <linearGradient id="medGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e6b422"/>
+      <stop offset=".7" stop-color="#a97a12"/><stop offset="1" stop-color="#f6d365"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#medGold)" stroke-width="2.2">
+    <circle cx="60" cy="60" r="46"/>
+    <circle cx="60" cy="60" r="38" stroke-width="1.1"/>
+    <path d="M60 14 74 32 96 34 92 56 106 74 88 84 82 106 60 98 38 106 32 84 14 74 28 56 24 34 46 32z"/>
+    <path d="M60 30 78 42 78 78 60 90 42 78 42 42z" stroke-width="1.3"/>
+  </g>
+</svg>`;
+  function icon(name, cls = "") {
+    const body = P[name] || P.house;
+    return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${body}</svg>`;
+  }
+  var ICON_NAMES = Object.keys(P);
+
+  // public/js/util.js
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  var num = (n) => String(n ?? "").replace(/\d/g, (d) => AR_DIGITS[+d]);
+  var money = (n) => `${num(n)} ر.ع`;
+  var el = (tag, cls, html) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html != null) node.innerHTML = html;
+    return node;
+  };
+  var $ = (sel) => document.querySelector(sel);
+  var $$ = (sel) => [...document.querySelectorAll(sel)];
+  var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var storage = {
+    get(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v == null ? fallback : JSON.parse(v);
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+      }
+    }
+  };
+
+  // public/js/render.js
+  var CORNER = 1.62;
+  var EDGE = 1;
+  var TOTAL = 2 * CORNER + 9 * EDGE;
+  var pct = (u) => u / TOTAL * 100;
+  function cellGeometry(i) {
+    if (i === 0) return { x: TOTAL - CORNER, y: TOTAL - CORNER, w: CORNER, h: CORNER, side: "corner" };
+    if (i === 10) return { x: 0, y: TOTAL - CORNER, w: CORNER, h: CORNER, side: "corner" };
+    if (i === 20) return { x: 0, y: 0, w: CORNER, h: CORNER, side: "corner" };
+    if (i === 30) return { x: TOTAL - CORNER, y: 0, w: CORNER, h: CORNER, side: "corner" };
+    if (i < 10) return { x: TOTAL - CORNER - i * EDGE, y: TOTAL - CORNER, w: EDGE, h: CORNER, side: "bottom" };
+    if (i < 20) return { x: 0, y: TOTAL - CORNER - (i - 10) * EDGE, w: CORNER, h: EDGE, side: "left" };
+    if (i < 30) return { x: CORNER + (i - 21) * EDGE, y: 0, w: EDGE, h: CORNER, side: "top" };
+    return { x: TOTAL - CORNER, y: CORNER + (i - 31) * EDGE, w: CORNER, h: EDGE, side: "right" };
+  }
+  function pawnAnchor(i) {
+    const g = cellGeometry(i);
+    const cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+    const dx = TOTAL / 2 - cx, dy = TOTAL / 2 - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    const push = 0.26 * Math.min(g.w, g.h);
+    return { left: pct(cx + dx / len * push), top: pct(cy + dy / len * push) };
+  }
+  var groupBand = (sq) => sq.group ? GROUPS[sq.group].color : null;
+  function buildBoard(face2, onCellClick) {
+    const frag = document.createDocumentFragment();
+    for (const sq of BOARD) {
+      const g = cellGeometry(sq.i);
+      const el2 = document.createElement("div");
+      el2.className = "cell" + (g.side === "corner" ? " corner" : "");
+      el2.dataset.i = sq.i;
+      el2.dataset.side = g.side === "corner" ? cornerSide(sq.i) : g.side;
+      el2.style.left = pct(g.x) + "%";
+      el2.style.top = pct(g.y) + "%";
+      el2.style.width = pct(g.w) + "%";
+      el2.style.height = pct(g.h) + "%";
+      const band = groupBand(sq);
+      if (band) el2.style.setProperty("--band", band);
+      el2.innerHTML = `
+      ${band ? `<div class="band" data-houses></div>` : ""}
+      <div class="inner">
+        ${icon(sq.icon)}
+        <div class="name">${sq.name}</div>
+        ${sq.price ? `<div class="price">${num(sq.price)} ر.ع</div>` : sq.amount ? `<div class="price">${num(sq.amount)} ر.ع</div>` : ""}
+      </div>
+      <i class="owner-flag" hidden></i>`;
+      if (g.side === "corner") {
+        el2.insertAdjacentHTML("afterbegin", CORNER_MEDALLION);
+        el2.querySelector(".medallion").style.cssText += ";inset:19%;";
+      }
+      el2.addEventListener("click", () => onCellClick?.(sq.i));
+      frag.appendChild(el2);
+    }
+    face2.prepend(frag);
+    return face2.querySelectorAll(".cell");
+  }
+  var cornerSide = (i) => i === 0 || i === 10 ? "bottom" : "top";
+  function paintCells(face2, state2, players) {
+    const colorOf = (pid) => {
+      const p = players.find((x) => x.id === pid);
+      return p ? TOKENS.find((t) => t.id === p.token)?.color || "#e6b422" : "transparent";
+    };
+    for (const sq of BOARD) {
+      const el2 = face2.querySelector(`.cell[data-i="${sq.i}"]`);
+      if (!el2) continue;
+      const st = state2.props?.[sq.i];
+      const flag = el2.querySelector(".owner-flag");
+      if (st && st.owner) {
+        flag.hidden = false;
+        flag.style.setProperty("--owner", colorOf(st.owner));
+      } else if (flag) flag.hidden = true;
+      el2.classList.toggle("mortgaged", !!st?.mortgaged);
+      const band = el2.querySelector("[data-houses]");
+      if (band) {
+        const n = st?.houses || 0;
+        const want = n === 5 ? '<i class="house-dot fort"></i>' : '<i class="house-dot"></i>'.repeat(n);
+        if (band.dataset.n !== String(n)) {
+          band.innerHTML = want;
+          band.dataset.n = String(n);
+        }
+      }
+    }
+  }
+  function highlightCell(face2, index) {
+    for (const el2 of face2.querySelectorAll(".cell.active")) el2.classList.remove("active");
+    if (index != null) face2.querySelector(`.cell[data-i="${index}"]`)?.classList.add("active");
+  }
+  function syncPawns(layer, state2) {
+    const seen = /* @__PURE__ */ new Set();
+    state2.players.forEach((p, idx) => {
+      seen.add(p.id);
+      let el2 = layer.querySelector(`.pawn[data-p="${p.id}"]`);
+      if (!el2) {
+        el2 = document.createElement("div");
+        el2.className = "pawn";
+        el2.dataset.p = p.id;
+        const tok = TOKENS.find((t) => t.id === p.token) || TOKENS[0];
+        el2.style.setProperty("--pc", tok.color);
+        el2.innerHTML = icon(tokenIcon(tok.id));
+        el2.title = p.name;
+        layer.appendChild(el2);
+      }
+      const c = pawnAnchor(p.pos);
+      const share = state2.players.filter((q) => q.pos === p.pos && !q.bankrupt);
+      const k = Math.max(0, share.findIndex((q) => q.id === p.id));
+      const spread = share.length > 1 ? 8 : 0;
+      const ang = k / Math.max(1, share.length) * Math.PI * 2 - Math.PI / 2;
+      el2.style.left = `calc(${c.left}% + ${(Math.cos(ang) * spread).toFixed(1)}px)`;
+      el2.style.top = `calc(${c.top}% + ${(Math.sin(ang) * spread).toFixed(1)}px)`;
+      el2.classList.toggle("turn", state2.players[state2.turn]?.id === p.id && state2.phase !== "ended");
+      el2.classList.toggle("jailed", !!p.jail);
+      el2.classList.toggle("out", !!p.bankrupt);
+      el2.style.zIndex = 8 + idx;
+    });
+    for (const el2 of layer.querySelectorAll(".pawn")) {
+      if (!seen.has(el2.dataset.p)) el2.remove();
+    }
+  }
+  var TOKEN_ICON = { khanjar: "khanjar", dallah: "dallah", ghanjah: "dhow", falcon: "falcon", incense: "incense", camel: "camel" };
+  var tokenIcon = (id) => TOKEN_ICON[id] || "khanjar";
+  function hopPawn(layer, pid) {
+    const el2 = layer.querySelector(`.pawn[data-p="${pid}"]`);
+    if (!el2) return;
+    el2.classList.remove("hopping");
+    void el2.offsetWidth;
+    el2.classList.add("hopping");
+  }
+  var PIP_LAYOUT = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+  var FACE_ROT = {
+    1: "rotateX(0deg) rotateY(0deg)",
+    2: "rotateY(-90deg)",
+    3: "rotateY(180deg)",
+    4: "rotateY(90deg)",
+    5: "rotateX(-90deg)",
+    6: "rotateX(90deg)"
+  };
+  function buildDice(tray) {
+    tray.innerHTML = "";
+    for (let d = 0; d < 2; d++) {
+      const die = document.createElement("div");
+      die.className = "die";
+      die.innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `
+      <div class="face f${n}">${Array.from({ length: 9 }, (_, k) => PIP_LAYOUT[n].includes(k) ? '<i class="pip"></i>' : "<i></i>").join("")}</div>`).join("");
+      tray.appendChild(die);
+    }
+  }
+  function showDice(tray, values, rolling = false) {
+    const dice = tray.querySelectorAll(".die");
+    dice.forEach((die, k) => {
+      if (rolling) {
+        die.classList.add("rolling");
+        return;
+      }
+      die.classList.remove("rolling");
+      const v = values?.[k] || 1;
+      const spin = k === 0 ? "rotateZ(12deg)" : "rotateZ(-9deg)";
+      die.style.transform = `${FACE_ROT[v]} ${spin}`;
+    });
+  }
+  function fitBoard(stage, board2) {
+    const pad = 26;
+    const availW = stage.clientWidth - pad;
+    const availH = stage.clientHeight - pad;
+    if (availW <= 0 || availH <= 0) return;
+    const projected = () => {
+      let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+      for (const i of [0, 10, 20, 30]) {
+        const box = board2.querySelector(`.cell[data-i="${i}"]`)?.getBoundingClientRect();
+        if (!box) continue;
+        l = Math.min(l, box.left);
+        r = Math.max(r, box.right);
+        t = Math.min(t, box.top);
+        b = Math.max(b, box.bottom);
+      }
+      return { w: r - l, h: b - t, cy: (t + b) / 2 };
+    };
+    board2.style.transition = "none";
+    let scale = parseFloat(board2.style.getPropertyValue("--scale")) || 1;
+    for (let pass = 0; pass < 2; pass++) {
+      const u2 = projected();
+      if (!u2.w || !u2.h) break;
+      const frame = 34 * scale;
+      const factor = Math.min((availW - frame) / u2.w, (availH - frame) / u2.h);
+      scale = Math.max(0.28, Math.min(scale * factor, 1.35));
+      board2.style.setProperty("--scale", scale.toFixed(3));
+    }
+    const stageBox = stage.getBoundingClientRect();
+    const shiftNow = parseFloat(board2.style.getPropertyValue("--shiftY")) || 0;
+    const u = projected();
+    const wanted = shiftNow + (stageBox.top + stageBox.height / 2 - u.cy);
+    board2.style.setProperty("--shiftY", `${wanted.toFixed(1)}px`);
+    requestAnimationFrame(() => {
+      board2.style.transition = "";
+    });
+    return scale;
+  }
+
+  // public/js/ui.js
+  var onAction = () => {
+  };
+  var getControlled = () => /* @__PURE__ */ new Set();
+  var modalKey = null;
+  function initUI(opts) {
+    onAction = opts.onAction;
+    getControlled = opts.getControlled;
+    $("#modal-root").querySelector(".modal-backdrop").addEventListener("click", () => {
+      if (modalKey && modalKey.startsWith("info")) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalKey?.startsWith("info")) closeModal();
+    });
+  }
+  function showScreen(id) {
+    for (const s of document.querySelectorAll(".screen")) s.classList.toggle("show", s.id === id);
+  }
+  function viewerId(state2) {
+    const mine = getControlled();
+    if (!state2) return null;
+    const debtor = state2.debts?.find((d) => mine.has(d.pid));
+    if (debtor) return debtor.pid;
+    if (state2.phase === "auction") {
+      const bidder = auctionBidder(state2);
+      if (mine.has(bidder)) return bidder;
+    }
+    const offer = state2.trades?.find((t) => mine.has(t.to));
+    if (offer) return offer.to;
+    const cur = currentPlayer(state2);
+    if (cur && mine.has(cur.id)) return cur.id;
+    return [...mine][0] ?? null;
+  }
+  function renderPlayers(state2) {
+    const box = $("#players");
+    const mine = getControlled();
+    box.innerHTML = "";
+    for (const p of state2.players) {
+      const tok = TOKENS.find((t) => t.id === p.token) || TOKENS[0];
+      const owned = OWNABLE.filter((i) => state2.props[i].owner === p.id).length;
+      const isTurn = state2.players[state2.turn]?.id === p.id && state2.phase !== "ended";
+      const card = el("div", `pcard${isTurn ? " turn" : ""}${p.bankrupt ? " dead" : ""}`);
+      card.style.setProperty("--pc", tok.color);
+      card.dataset.p = p.id;
+      card.innerHTML = `
+      <div class="avatar">${icon(tokenIcon(p.token))}</div>
+      <div>
+        <div class="pname">${esc(p.name)}
+          ${mine.has(p.id) ? '<span class="badge-mini you">أنت</span>' : ""}
+          ${p.isBot ? '<span class="badge-mini bot">آلي</span>' : ""}
+          ${p.jail ? '<span class="badge-mini">سجن</span>' : ""}
+          ${!p.connected && !p.isBot ? '<span class="badge-mini off">منقطع</span>' : ""}
+        </div>
+        <div class="pmeta">${num(owned)} عقارًا · ثروة ${money(netWorth(state2, p.id))}${p.getOut ? ` · ${num(p.getOut)} بطاقة عفو` : ""}</div>
+      </div>
+      <div class="pcash">${money(p.cash)}</div>`;
+      box.appendChild(card);
+    }
+  }
+  function popMoney(pid, delta) {
+    const card = document.querySelector(`.pcard[data-p="${pid}"]`);
+    if (!card) return;
+    const pop = el("span", `money-pop ${delta >= 0 ? "plus" : "minus"}`, `${delta >= 0 ? "+" : "−"}${num(Math.abs(delta))}`);
+    card.appendChild(pop);
+    setTimeout(() => pop.remove(), 1300);
+  }
+  function renderActions(state2) {
+    const bar = $("#action-bar");
+    bar.innerHTML = "";
+    if (!state2 || state2.phase === "ended") return;
+    const vid = viewerId(state2);
+    if (!vid) return;
+    const p = playerById(state2, vid);
+    const acts = legalActions(state2, vid);
+    const has = (t) => acts.some((a) => a.type === t);
+    const add = (label, action, cls = "") => {
+      const b = el("button", `btn ${cls}`, label);
+      b.addEventListener("click", () => onAction(vid, action));
+      bar.appendChild(b);
+    };
+    const myDebt = debtOf(state2, vid);
+    if (myDebt) {
+      bar.appendChild(el("div", "hint", `عليك دَين ${money(myDebt.amount)} — بِع أو ارهن لتسديده`));
+      bar.appendChild(manageBtn(state2, vid));
+      add("إعلان الإفلاس", { type: "DECLARE_BANKRUPT" }, "danger");
+      return;
+    }
+    if (state2.phase === "auction") {
+      if (auctionBidder(state2) === vid) {
+        const b = el("button", "btn", "المزايدة");
+        b.onclick = () => openAuction(state2);
+        bar.appendChild(b);
+      } else {
+        bar.appendChild(el("div", "hint", "جارٍ المزاد…"));
+      }
+      return;
+    }
+    const offer = state2.trades?.find((t) => t.to === vid);
+    if (offer) {
+      const b = el("button", "btn", "عرض مقايضة وصلك");
+      b.onclick = () => openTradeOffer(state2, offer, vid);
+      bar.appendChild(b);
+    }
+    if (has("ROLL")) {
+      if (p.jail) {
+        add("حاول المزدوجة 🎲", { type: "ROLL" });
+        if (has("PAY_BAIL")) add(`ادفع الكفالة (${num(JAIL_FINE)})`, { type: "PAY_BAIL" }, "ghost");
+        if (has("USE_JAIL_CARD")) add("استخدم بطاقة العفو", { type: "USE_JAIL_CARD" }, "ghost");
+      } else {
+        add("ارمِ النرد 🎲", { type: "ROLL" });
+      }
+    }
+    if (state2.phase === "buy" && currentPlayer(state2).id === vid) {
+      const sq = square(state2.pendingBuy);
+      if (has("BUY")) add(`اشترِ ${sq.name} (${money(sq.price)})`, { type: "BUY" });
+      add("للمزاد", { type: "AUCTION" }, "ghost");
+    }
+    if (has("END_TURN")) add(state2.rollAgain ? "مزدوجة — ارمِ ثانية" : "أنهِ الدور", { type: "END_TURN" });
+    bar.appendChild(manageBtn(state2, vid));
+    if (state2.players.filter((x) => !x.bankrupt).length > 1) {
+      const t = el("button", "btn small ghost", "مقايضة");
+      t.onclick = () => openTradeBuilder(state2, vid);
+      bar.appendChild(t);
+    }
+  }
+  function manageBtn(state2, vid) {
+    const b = el("button", "btn small ghost", "إدارة الأملاك");
+    b.onclick = () => openManage(state2, vid);
+    return b;
+  }
+  var lastLogN = -1;
+  function renderLog(state2) {
+    const list = $("#log");
+    const entries = state2.log || [];
+    if (!entries.length) return;
+    if (entries[0].n > lastLogN + 1 && lastLogN !== -1) lastLogN = entries[0].n - 1;
+    for (const e of entries) {
+      if (e.n <= lastLogN) continue;
+      const li = el("li", /🏆|أفلس|احتكار/.test(e.text) ? "big" : "", num(esc(e.text)));
+      list.appendChild(li);
+      lastLogN = e.n;
+    }
+    while (list.children.length > 90) list.firstChild.remove();
+    list.parentElement.scrollTop = list.parentElement.scrollHeight;
+  }
+  var resetLog = () => {
+    lastLogN = -1;
+    $("#log").innerHTML = "";
+  };
+  function renderAssets(state2) {
+    const panel = $("#panel-assets");
+    const vid = viewerId(state2);
+    if (!vid) {
+      panel.innerHTML = "";
+      return;
+    }
+    const owned = OWNABLE.filter((i) => state2.props[i].owner === vid);
+    if (!owned.length) {
+      panel.innerHTML = '<p class="hint">لا تملك عقارات بعد.</p>';
+      return;
+    }
+    let html = "";
+    const groups = {};
+    for (const i of owned) {
+      const sq = square(i);
+      const key = sq.group || (sq.type === "rail" ? "موانئ ومطارات" : "مرافق");
+      (groups[key] || (groups[key] = [])).push(i);
+    }
+    for (const [key, list] of Object.entries(groups)) {
+      const label = GROUPS[key]?.name || key;
+      const full = GROUPS[key] && ownsGroup(state2, vid, key);
+      html += `<div class="asset-group">${esc(label)}${full ? " ★ احتكار" : ""}</div>`;
+      for (const i of list) {
+        const st = state2.props[i];
+        const sq = square(i);
+        const build = st.houses === 5 ? "قلعة" : st.houses ? `${num(st.houses)} بيت` : "—";
+        html += `<div class="asset${st.mortgaged ? " mortgaged" : ""}" data-i="${i}">
+        <span class="swatch" style="--band:${GROUPS[sq.group]?.color || "var(--gold-500)"}"></span>
+        <span class="aname">${esc(sq.name)}</span>
+        <span class="adet">${st.mortgaged ? "مرهون" : build}</span>
+      </div>`;
+      }
+    }
+    panel.innerHTML = html;
+    for (const node of panel.querySelectorAll(".asset")) {
+      node.addEventListener("click", () => openDeed(state2, +node.dataset.i));
+    }
+  }
+  function openModal(key, html, wire) {
+    modalKey = key;
+    const root = $("#modal-root");
+    const box = $("#modal");
+    box.innerHTML = html;
+    root.hidden = false;
+    wire?.(box);
+  }
+  function closeModal() {
+    modalKey = null;
+    $("#modal-root").hidden = true;
+    $("#modal").innerHTML = "";
+  }
+  function openDeed(state2, i) {
+    const sq = square(i);
+    if (!isOwnable(i)) {
+      openModal(`info-cell-${i}`, `
+      <h3>${esc(sq.name)}</h3>
+      <p class="sub">${esc(sq.sub || "")}</p>
+      <div class="modal-actions"><button class="btn ghost" data-close>إغلاق</button></div>`, wireClose);
+      return;
+    }
+    const st = state2.props[i];
+    const owner = st.owner ? playerById(state2, st.owner) : null;
+    const vid = viewerId(state2);
+    const band = GROUPS[sq.group]?.color || "var(--gold-500)";
+    let rents = "";
+    if (sq.type === "prop") {
+      const labels = ["بدون بناء", "بيت واحد", "بيتان", "ثلاثة بيوت", "أربعة بيوت", "قلعة"];
+      rents = sq.rent.map((r, k) => `<div class="row${st.houses === k ? " hi" : ""}"><span>${labels[k]}</span><b>${money(r)}</b></div>`).join("");
+      rents += `<div class="row"><span>احتكار المجموعة (بلا بناء)</span><b>${money(sq.rent[0] * 2)}</b></div>`;
+      rents += `<div class="row"><span>تكلفة البيت / القلعة</span><b>${money(sq.house)}</b></div>`;
+    } else if (sq.type === "rail") {
+      rents = RAIL_RENT.map((r, k) => `<div class="row"><span>${num(k + 1)} من الموانئ</span><b>${money(r)}</b></div>`).join("");
+    } else {
+      rents = UTILITY_MULT.map((m, k) => `<div class="row"><span>${num(k + 1)} من المرافق</span><b>${num(m)}× مجموع النرد</b></div>`).join("");
+    }
+    const canAct = vid && st.owner === vid;
+    openModal(`info-deed-${i}`, `
+    <div class="deed-band" style="--band:${band}"><span>${esc(GROUPS[sq.group]?.name || (sq.type === "rail" ? "موانئ ومطارات" : "مرافق عامة"))}</span></div>
+    <h3>${esc(sq.name)}</h3>
+    <p class="sub">${esc(sq.sub || "")} · الثمن ${money(sq.price)}</p>
+    <div class="rows">
+      <div class="row"><span>المالك</span><b>${owner ? esc(owner.name) : "البنك"}</b></div>
+      <div class="row"><span>قيمة الرهن</span><b>${money(mortgageValue(i))}</b></div>
+      ${st.mortgaged ? `<div class="row"><span>فكّ الرهن</span><b>${money(unmortgageCost(i))}</b></div>` : ""}
+      ${rents}
+    </div>
+    <div class="modal-actions">
+      ${canAct && canBuildOn(state2, vid, i) ? `<button class="btn small" data-act="BUILD">ابنِ (${money(sq.house)})</button>` : ""}
+      ${canAct && canSellHouseOn(state2, vid, i) ? `<button class="btn small ghost" data-act="SELL_HOUSE">بِع بناءً</button>` : ""}
+      ${canAct && canMortgage(state2, vid, i) ? `<button class="btn small ghost" data-act="MORTGAGE">ارهن</button>` : ""}
+      ${canAct && canUnmortgage(state2, vid, i) ? `<button class="btn small ghost" data-act="UNMORTGAGE">فُكّ الرهن</button>` : ""}
+      <button class="btn ghost" data-close>إغلاق</button>
+    </div>`, (box) => {
+      wireClose(box);
+      for (const b of box.querySelectorAll("[data-act]")) {
+        b.addEventListener("click", () => {
+          onAction(vid, { type: b.dataset.act, index: i });
+          closeModal();
+        });
+      }
+    });
+  }
+  function openBuy(state2, vid) {
+    const i = state2.pendingBuy;
+    if (i == null) return;
+    if (modalKey === `buy-${i}`) return;
+    const sq = square(i);
+    const p = playerById(state2, vid);
+    const band = GROUPS[sq.group]?.color || "var(--gold-500)";
+    openModal(`buy-${i}`, `
+    <div class="deed-band" style="--band:${band}"><span>عقار معروض</span></div>
+    <h3>${esc(sq.name)}</h3>
+    <p class="sub">${esc(sq.sub || "")}</p>
+    <div class="rows">
+      <div class="row hi"><span>الثمن</span><b>${money(sq.price)}</b></div>
+      <div class="row"><span>رصيدك</span><b>${money(p.cash)}</b></div>
+      <div class="row"><span>إيجار مبدئي</span><b>${money(sq.type === "prop" ? sq.rent[0] : sq.type === "rail" ? RAIL_RENT[0] : 0)}</b></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-buy ${p.cash < sq.price ? "disabled" : ""}>اشترِ الآن</button>
+      <button class="btn ghost" data-auction>اعرضه في المزاد</button>
+    </div>
+    <p class="hint">إن رفضت الشراء يُطرح العقار في مزاد بين جميع اللاعبين.</p>`, (box) => {
+      box.querySelector("[data-buy]")?.addEventListener("click", () => {
+        onAction(vid, { type: "BUY" });
+        closeModal();
+      });
+      box.querySelector("[data-auction]")?.addEventListener("click", () => {
+        onAction(vid, { type: "AUCTION" });
+        closeModal();
+      });
+    });
+  }
+  function openAuction(state2) {
+    const a = state2.auction;
+    if (!a) return;
+    const bidder = auctionBidder(state2);
+    const mine = getControlled();
+    if (!mine.has(bidder)) {
+      if (modalKey?.startsWith("auction")) closeModal();
+      return;
+    }
+    const p = playerById(state2, bidder);
+    const sq = square(a.index);
+    const min = a.high > 0 ? a.high + 1 : 10;
+    openModal(`auction-${a.index}-${bidder}-${a.high}`, `
+    <h3>مزاد: ${esc(sq.name)}</h3>
+    <p class="sub">الثمن الأصلي ${money(sq.price)}</p>
+    <div class="rows">
+      <div class="row hi"><span>أعلى مزايدة</span><b>${a.high ? `${money(a.high)} — ${esc(playerById(state2, a.highBidder)?.name || "")}` : "لا مزايدات"}</b></div>
+      <div class="row"><span>دورك: ${esc(p.name)}</span><b>رصيدك ${money(p.cash)}</b></div>
+    </div>
+    <div class="cash-row">
+      <label for="bid">مزايدتك</label>
+      <input type="text" id="bid" inputmode="numeric" value="${Math.min(p.cash, min)}">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-bid>زايِد</button>
+      <button class="btn ghost" data-pass>انسحب</button>
+    </div>`, (box) => {
+      const input = box.querySelector("#bid");
+      box.querySelector("[data-bid]").addEventListener("click", () => {
+        const amount = parseInt(String(input.value).replace(/[^\d]/g, ""), 10);
+        if (!amount || amount < min) return toast(`أقل مزايدة ${money(min)}`, "bad");
+        if (amount > p.cash) return toast("المبلغ أكبر من رصيدك", "bad");
+        onAction(bidder, { type: "BID", amount });
+      });
+      box.querySelector("[data-pass]").addEventListener("click", () => onAction(bidder, { type: "PASS_BID" }));
+    });
+  }
+  function openManage(state2, vid) {
+    const owned = OWNABLE.filter((i) => state2.props[i].owner === vid);
+    const rows = owned.length ? owned.map((i) => {
+      const sq = square(i), st = state2.props[i];
+      const build = st.houses === 5 ? "قلعة" : st.houses ? `${num(st.houses)} بيت` : "—";
+      return `<div class="row">
+      <span><span class="swatch" style="display:inline-block;width:9px;height:14px;border-radius:2px;background:${GROUPS[sq.group]?.color || "var(--gold-500)"}"></span>
+        ${esc(sq.name)} <small style="color:var(--ink-faint)">${st.mortgaged ? "مرهون" : build}</small></span>
+      <span style="display:flex;gap:.25rem">
+        ${canBuildOn(state2, vid, i) ? `<button class="btn small" data-act="BUILD" data-i="${i}">ابنِ</button>` : ""}
+        ${canSellHouseOn(state2, vid, i) ? `<button class="btn small ghost" data-act="SELL_HOUSE" data-i="${i}">بِع</button>` : ""}
+        ${canMortgage(state2, vid, i) ? `<button class="btn small ghost" data-act="MORTGAGE" data-i="${i}">ارهن</button>` : ""}
+        ${canUnmortgage(state2, vid, i) ? `<button class="btn small ghost" data-act="UNMORTGAGE" data-i="${i}">فُك</button>` : ""}
+      </span></div>`;
+    }).join("") : '<p class="hint">لا تملك عقارات.</p>';
+    openModal("info-manage", `
+    <h3>إدارة الأملاك</h3>
+    <p class="sub">البناء يتطلب امتلاك المجموعة كاملة والبناء بالتساوي</p>
+    <div class="rows">${rows}</div>
+    <div class="modal-actions"><button class="btn ghost" data-close>إغلاق</button></div>`, (box) => {
+      wireClose(box);
+      for (const b of box.querySelectorAll("[data-act]")) {
+        b.addEventListener("click", () => {
+          onAction(vid, { type: b.dataset.act, index: +b.dataset.i });
+          setTimeout(() => {
+            if (modalKey === "info-manage") openManage(window.__state, vid);
+          }, 40);
+        });
+      }
+    });
+  }
+  function openTradeBuilder(state2, vid) {
+    const others = state2.players.filter((p) => !p.bankrupt && p.id !== vid);
+    if (!others.length) return;
+    let target = others[0].id;
+    const sel = { give: /* @__PURE__ */ new Set(), want: /* @__PURE__ */ new Set() };
+    const propsOf = (pid) => OWNABLE.filter((i) => state2.props[i].owner === pid && state2.props[i].houses === 0);
+    const list = (pid, side) => propsOf(pid).map((i) => {
+      const sq = square(i);
+      return `<label class="pick" data-side="${side}" data-i="${i}">
+      <span class="swatch" style="--band:${GROUPS[sq.group]?.color || "var(--gold-500)"}"></span>${esc(sq.name)}</label>`;
+    }).join("") || '<p class="hint">لا عقارات متاحة</p>';
+    const render = () => openModal("info-trade", `
+    <h3>عرض مقايضة</h3>
+    <p class="sub">اختر ما تعطيه وما تطلبه — العقارات التي عليها بناء غير قابلة للمقايضة</p>
+    <div class="cash-row">
+      <label for="tt">الطرف الآخر</label>
+      <select id="tt">${others.map((o) => `<option value="${o.id}" ${o.id === target ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>
+    </div>
+    <div class="trade-cols">
+      <div><h4>تعطي</h4><div class="pick-list">${list(vid, "give")}</div>
+        <div class="cash-row"><label>نقد</label><input type="text" id="give-cash" inputmode="numeric" value="0"></div></div>
+      <div><h4>تطلب</h4><div class="pick-list">${list(target, "want")}</div>
+        <div class="cash-row"><label>نقد</label><input type="text" id="want-cash" inputmode="numeric" value="0"></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-send>أرسل العرض</button>
+      <button class="btn ghost" data-close>إلغاء</button>
+    </div>`, (box) => {
+      wireClose(box);
+      box.querySelector("#tt").addEventListener("change", (e) => {
+        target = e.target.value;
+        sel.want.clear();
+        render();
+      });
+      for (const pick of box.querySelectorAll(".pick")) {
+        const side = pick.dataset.side, i = +pick.dataset.i;
+        if (sel[side].has(i)) pick.classList.add("on");
+        pick.addEventListener("click", () => {
+          sel[side].has(i) ? sel[side].delete(i) : sel[side].add(i);
+          pick.classList.toggle("on");
+        });
+      }
+      box.querySelector("[data-send]").addEventListener("click", () => {
+        const gc = parseInt(box.querySelector("#give-cash").value.replace(/\D/g, ""), 10) || 0;
+        const wc = parseInt(box.querySelector("#want-cash").value.replace(/\D/g, ""), 10) || 0;
+        if (!sel.give.size && !sel.want.size && !gc && !wc) return toast("العرض فارغ", "bad");
+        onAction(vid, {
+          type: "PROPOSE_TRADE",
+          to: target,
+          give: { cash: gc, props: [...sel.give], cards: 0 },
+          want: { cash: wc, props: [...sel.want], cards: 0 }
+        });
+        closeModal();
+        toast("أُرسل العرض");
+      });
+    });
+    render();
+  }
+  function openTradeOffer(state2, offer, vid) {
+    const from = playerById(state2, offer.from);
+    const names = (list) => list.map((i) => esc(square(i).name)).join("، ") || "—";
+    openModal(`info-offer-${offer.id}`, `
+    <h3>عرض من ${esc(from.name)}</h3>
+    <div class="rows">
+      <div class="row"><span>تحصل على</span><b>${names(offer.give.props)}${offer.give.cash ? ` + ${money(offer.give.cash)}` : ""}</b></div>
+      <div class="row"><span>تتنازل عن</span><b>${names(offer.want.props)}${offer.want.cash ? ` + ${money(offer.want.cash)}` : ""}</b></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-ok>أوافق</button>
+      <button class="btn ghost" data-no>أرفض</button>
+    </div>`, (box) => {
+      box.querySelector("[data-ok]").addEventListener("click", () => {
+        onAction(vid, { type: "RESPOND_TRADE", tradeId: offer.id, accept: true });
+        closeModal();
+      });
+      box.querySelector("[data-no]").addEventListener("click", () => {
+        onAction(vid, { type: "RESPOND_TRADE", tradeId: offer.id, accept: false });
+        closeModal();
+      });
+    });
+  }
+  function flashCard(deck, text) {
+    const box = $("#card-flash");
+    box.hidden = false;
+    box.innerHTML = `
+    ${icon(deck === "chance" ? "khanjar" : "falaj")}
+    <div class="kind">${deck === "chance" ? "بطاقة الخنجر" : "صندوق الفَلَج"}</div>
+    <div class="text">${esc(text)}</div>`;
+    clearTimeout(box._t);
+    box._t = setTimeout(() => {
+      box.hidden = true;
+    }, 3200);
+  }
+  function openEnd(state2, onAgain, onMenu) {
+    const winner = playerById(state2, state2.winner);
+    const ranked = state2.standings || state2.players.map((p) => ({ id: p.id, name: p.name, worth: p.bankrupt ? 0 : netWorth(state2, p.id) })).sort((a, b) => b.worth - a.worth);
+    openModal("end", `
+    <div class="winner-crown">👑</div>
+    <h3>${esc(winner?.name || "")} يفوز!</h3>
+    <p class="sub">${state2.standings ? "انتهت المباراة بالنقاط" : "آخر لاعب صامد بعد إفلاس الجميع"}</p>
+    <div class="rows">${ranked.map((r, k) => `<div class="row${k === 0 ? " hi" : ""}"><span>${num(k + 1)}. ${esc(r.name)}</span><b>${money(r.worth)}</b></div>`).join("")}</div>
+    <div class="modal-actions">
+      <button class="btn" data-again>مباراة جديدة</button>
+      <button class="btn ghost" data-menu>القائمة الرئيسية</button>
+    </div>`, (box) => {
+      box.querySelector("[data-again]").addEventListener("click", () => {
+        closeModal();
+        onAgain();
+      });
+      box.querySelector("[data-menu]").addEventListener("click", () => {
+        closeModal();
+        onMenu();
+      });
+    });
+  }
+  function openRules() {
+    openModal("info-rules", `
+    <h3>كيف تُلعب مِلْك عُمان</h3>
+    <div class="rows" style="text-align:right">
+      <div class="row"><span>الهدف</span><b>أفلِس خصومك وابقَ آخر الصامدين</b></div>
+      <div class="row"><span>البداية</span><b>${money(1500)} لكل لاعب، و${money(200)} كلما مررت بالبداية</b></div>
+      <div class="row"><span>الشراء</span><b>من يقف على عقار حرّ يشتريه أو يطرحه في مزاد</b></div>
+      <div class="row"><span>الإيجار</span><b>يتضاعف إن ملك اللاعب المجموعة كاملة، ويرتفع بالبناء</b></div>
+      <div class="row"><span>البناء</span><b>أربعة بيوت طينية ثم قلعة — بالتساوي داخل المجموعة</b></div>
+      <div class="row"><span>الموانئ</span><b>${money(25)} للواحد، ويتضاعف مع كل ميناء إضافي</b></div>
+      <div class="row"><span>المرافق</span><b>٤× النرد لمرفق واحد، و١٠× لمرفقين</b></div>
+      <div class="row"><span>قلعة الجلالي</span><b>ثلاث مزدوجات متتالية تدخلك السجن؛ تخرج بمزدوجة أو بـ${money(50)} أو ببطاقة عفو</b></div>
+      <div class="row"><span>الرهن</span><b>نصف الثمن نقدًا، وفكّه يكلّف ١١٠٪ منه</b></div>
+      <div class="row"><span>المقايضة</span><b>متاحة في أي وقت بين اللاعبين: عقارات ونقد</b></div>
+    </div>
+    <div class="modal-actions"><button class="btn ghost" data-close>فهمت</button></div>`, wireClose);
+  }
+  function wireClose(box) {
+    for (const b of box.querySelectorAll("[data-close]")) b.addEventListener("click", closeModal);
+  }
+  function toast(text, kind = "") {
+    const stack = $("#toasts");
+    const t = el("div", `toast ${kind}`, esc(text));
+    stack.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transition = "opacity .3s";
+    }, 2200);
+    setTimeout(() => t.remove(), 2600);
+  }
+  function syncModals(state2) {
+    if (!state2) return;
+    const mine = getControlled();
+    const vid = viewerId(state2);
+    if (state2.phase === "ended") return;
+    if (state2.phase === "auction") {
+      openAuction(state2);
+      return;
+    }
+    if (modalKey?.startsWith("auction")) closeModal();
+    if (state2.phase === "buy" && vid && currentPlayer(state2).id === vid && mine.has(vid)) {
+      openBuy(state2, vid);
+      return;
+    }
+    if (modalKey?.startsWith("buy-")) closeModal();
+  }
+
+  // shared/ai.js
+  var LEVELS = {
+    easy: { buyRatio: 0.55, bidMax: 0.75, buildCash: 320, tradeEager: 0.2, risk: 1.5, houseCap: 3, earlyRush: false, sloppy: 3 },
+    normal: { buyRatio: 0.4, bidMax: 1, buildCash: 240, tradeEager: 0.5, risk: 1.1, houseCap: 5, earlyRush: false, sloppy: 0 },
+    hard: { buyRatio: 0.35, bidMax: 1.25, buildCash: 200, tradeEager: 0.9, risk: 1, houseCap: 5, earlyRush: true, sloppy: 0 }
+  };
+  function maxExposure(state2, pid) {
+    let worst = 0;
+    for (const i of OWNABLE) {
+      const st = state2.props[i];
+      if (!st.owner || st.owner === pid || st.mortgaged) continue;
+      const rent = rentFor(state2, i, 7);
+      if (rent > worst) worst = rent;
+    }
+    return worst;
+  }
+  function reserveFor(state2, pid, cfg) {
+    const early = state2.turnCount < state2.players.length * 12;
+    const base = Math.max(cfg.buildCash, Math.floor(maxExposure(state2, pid) * cfg.risk));
+    if (early && cfg.earlyRush) return Math.min(base, 140);
+    return base;
+  }
+  function valueOf(state2, pid, index) {
+    const sq = square(index);
+    let value = sq.price;
+    if (sq.type === "prop") {
+      const members = GROUP_MEMBERS[sq.group];
+      const mine = members.filter((i) => state2.props[i].owner === pid).length;
+      const free = members.filter((i) => !state2.props[i].owner).length;
+      if (mine === members.length - 1) value *= 1.9;
+      else if (mine > 0) value *= 1.35;
+      else if (free === members.length) value *= 1.1;
+      if (["amber", "crimson", "gold"].includes(sq.group)) value *= 1.15;
+    } else if (sq.type === "rail") {
+      const owned = BOARD.filter((s) => s.type === "rail" && state2.props[s.i].owner === pid).length;
+      value *= 1 + owned * 0.25;
+    } else if (sq.type === "utility") {
+      value *= 0.75;
+    }
+    return value;
+  }
+  function raiseFunds(state2, pid) {
+    const sellable = OWNABLE.filter((i) => canSellHouseOn(state2, pid, i)).sort((a, b) => square(a).price - square(b).price);
+    if (sellable.length) return { type: "SELL_HOUSE", index: sellable[0] };
+    const mortgageable = OWNABLE.filter((i) => canMortgage(state2, pid, i)).sort((a, b) => {
+      const sa = square(a), sb = square(b);
+      const ma = sa.type === "prop" && ownsGroup(state2, pid, sa.group) ? 1 : 0;
+      const mb = sb.type === "prop" && ownsGroup(state2, pid, sb.group) ? 1 : 0;
+      if (ma !== mb) return ma - mb;
+      return mortgageValue(a) - mortgageValue(b);
+    });
+    if (mortgageable.length) return { type: "MORTGAGE", index: mortgageable[0] };
+    return null;
+  }
+  function botAction(state2, pid) {
+    if (state2.phase === "ended") return null;
+    const p = playerById(state2, pid);
+    if (!p || p.bankrupt) return null;
+    const cfg = LEVELS[p.botLevel] || LEVELS.normal;
+    const debt = debtOf(state2, pid);
+    if (debt) {
+      const raise = raiseFunds(state2, pid);
+      if (raise) return raise;
+      return { type: "DECLARE_BANKRUPT" };
+    }
+    if (state2.debts.length > 0) return null;
+    if (state2.phase === "auction") {
+      if (auctionBidder(state2) !== pid) return null;
+      const a = state2.auction;
+      const value = valueOf(state2, pid, a.index);
+      const cap = Math.min(p.cash, Math.floor(value * cfg.bidMax));
+      const min = a.high > 0 ? a.high + 1 : 10;
+      const keepCash = p.cash < 300 ? 60 : 0;
+      if (a.highBidder === pid) return null;
+      if (min <= cap - keepCash) {
+        const step2 = Math.max(1, Math.floor(value * 0.06));
+        return { type: "BID", amount: Math.min(cap, min + (a.high > 0 ? step2 : 0)) };
+      }
+      return { type: "PASS_BID" };
+    }
+    const isTurn = currentPlayer(state2).id === pid;
+    const offer = state2.trades.find((t) => t.to === pid);
+    if (offer) {
+      const gain = offer.give.props.reduce((s, i) => s + valueOf(state2, pid, i), 0) + offer.give.cash;
+      let loss = offer.want.props.reduce((s, i) => s + valueOf(state2, pid, i), 0) + offer.want.cash;
+      const givesMonopoly = offer.want.props.some((i) => {
+        const sq = square(i);
+        if (sq.type !== "prop") return false;
+        return GROUP_MEMBERS[sq.group].every((j) => j === i || state2.props[j].owner === offer.from);
+      });
+      if (givesMonopoly) loss *= 1.5;
+      const affordable = offer.want.cash <= p.cash - 100;
+      return { type: "RESPOND_TRADE", tradeId: offer.id, accept: affordable && gain > loss };
+    }
+    if (!isTurn) return null;
+    if (state2.phase === "buy") {
+      const index = state2.pendingBuy;
+      const price = square(index).price;
+      const value = valueOf(state2, pid, index);
+      if (cfg.sloppy && (state2.turnCount + p.seat) % cfg.sloppy === 0) return { type: "AUCTION" };
+      const cushion = Math.floor(reserveFor(state2, pid, cfg) * cfg.buyRatio * 2);
+      if (p.cash - price >= cushion && value >= price * 0.9) return { type: "BUY" };
+      if (p.cash >= price && value >= price * 1.4) return { type: "BUY" };
+      return { type: "AUCTION" };
+    }
+    if (state2.phase === "roll" && p.jail) {
+      if (p.getOut > 0) return { type: "USE_JAIL_CARD" };
+      const early = state2.turnCount < state2.players.length * 12;
+      if (early && p.cash > JAIL_FINE + 150) return { type: "PAY_BAIL" };
+      return { type: "ROLL" };
+    }
+    if (state2.phase === "roll") return { type: "ROLL" };
+    if (state2.phase === "action") {
+      const reserve = reserveFor(state2, pid, cfg);
+      const unmort = OWNABLE.filter((i) => canUnmortgage(state2, pid, i) && p.cash - unmortgageCost(i) > reserve + 150);
+      if (unmort.length) return { type: "UNMORTGAGE", index: unmort[0] };
+      const cap = p.cash > 700 ? 5 : cfg.houseCap;
+      const buildable = OWNABLE.filter((i) => canBuildOn(state2, pid, i) && state2.props[i].houses < cap && p.cash - square(i).house >= reserve).sort((a, b) => square(b).rent[3] / square(b).house - square(a).rent[3] / square(a).house);
+      if (buildable.length) return { type: "BUILD", index: buildable[0] };
+      const trade = maybeProposeTrade(state2, pid, cfg);
+      if (trade) return trade;
+      return { type: "END_TURN" };
+    }
+    return null;
+  }
+  function maybeProposeTrade(state2, pid, cfg) {
+    if (state2.trades.some((t) => t.from === pid)) return null;
+    if (cfg.tradeEager < 0.25) return null;
+    const p = playerById(state2, pid);
+    if (p.lastTradeTurn === state2.turnCount) return null;
+    for (const group of Object.keys(GROUP_MEMBERS)) {
+      const members = GROUP_MEMBERS[group];
+      const mine = members.filter((i) => state2.props[i].owner === pid);
+      if (mine.length !== members.length - 1) continue;
+      const missing = members.find((i) => state2.props[i].owner && state2.props[i].owner !== pid);
+      if (missing == null) continue;
+      const holder = state2.props[missing].owner;
+      if (state2.props[missing].houses > 0) continue;
+      const spare = OWNABLE.find((i) => {
+        const st = state2.props[i];
+        if (st.owner !== pid || st.houses > 0 || st.mortgaged) return false;
+        const sq = square(i);
+        if (sq.type !== "prop") return false;
+        if (GROUP_MEMBERS[sq.group].every((j) => state2.props[j].owner === pid)) return false;
+        const theirs = GROUP_MEMBERS[sq.group].filter((j) => state2.props[j].owner === holder).length;
+        return theirs === GROUP_MEMBERS[sq.group].length - 1;
+      });
+      const target = Math.ceil(valueOf(state2, holder, missing) * 1.55);
+      const potential = (g) => GROUP_MEMBERS[g].reduce((s, i) => s + square(i).rent[3], 0);
+      if (spare != null && potential(group) >= potential(square(spare).group)) {
+        const spareValue = valueOf(state2, holder, spare);
+        const topUp = Math.min(Math.floor(p.cash * 0.12), Math.max(0, target - spareValue));
+        if (spareValue + topUp > target * 0.98) {
+          return {
+            type: "PROPOSE_TRADE",
+            to: holder,
+            give: { cash: topUp, props: [spare], cards: 0 },
+            want: { cash: 0, props: [missing], cards: 0 }
+          };
+        }
+      }
+      const budget = Math.min(Math.floor(p.cash * 0.35), p.cash - reserveFor(state2, pid, cfg));
+      if (budget >= target) {
+        return {
+          type: "PROPOSE_TRADE",
+          to: holder,
+          give: { cash: target, props: [], cards: 0 },
+          want: { cash: 0, props: [missing], cards: 0 }
+        };
+      }
+    }
+    return null;
+  }
+
+  // public/js/local.js
+  var BOT_DELAY = 430;
+  function createLocalSession({ seats, maxTurns = 0, onSync, onError }) {
+    let state2 = createGame({
+      seats: seats.map((s) => ({ ...s })),
+      seed: (Date.now() ^ Math.random() * 4294967295) >>> 0,
+      maxTurns
+    });
+    let timer = null;
+    let stopped = false;
+    const controlled = new Set(seats.filter((s) => !s.isBot).map((s) => s.id));
+    const pump = () => {
+      if (stopped || state2.phase === "ended") return;
+      for (const p of state2.players) {
+        if (!p.isBot || p.bankrupt) continue;
+        const action = botAction(state2, p.id);
+        if (!action) continue;
+        const res = applyAction(state2, p.id, action);
+        if (res.error) continue;
+        state2 = res.state;
+        onSync(state2, res.events, { actor: p.id, action });
+        schedule();
+        return;
+      }
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (stopped || state2.phase === "ended") return;
+      timer = setTimeout(pump, BOT_DELAY);
+    };
+    const session2 = {
+      kind: "local",
+      controlled,
+      get state() {
+        return state2;
+      },
+      act(pid, action) {
+        if (stopped) return;
+        const res = applyAction(state2, pid, action);
+        if (res.error) {
+          onError?.(res.error);
+          return;
+        }
+        state2 = res.state;
+        onSync(state2, res.events, { actor: pid, action });
+        schedule();
+      },
+      stop() {
+        stopped = true;
+        clearTimeout(timer);
+      }
+    };
+    queueMicrotask(() => {
+      onSync(state2, [{ type: "gameStart" }], {});
+      schedule();
+    });
+    return session2;
+  }
+
+  // public/js/net.js
+  var RETRY_MS = [800, 1600, 3200, 6e3, 6e3];
+  function createNetSession({ onSync, onRoom, onError, onChat, onKicked, onStatus }) {
+    let ws = null;
+    let tries = 0;
+    let closed = false;
+    let ident = restore();
+    let room = null;
+    let state2 = null;
+    let queue = [];
+    function restore() {
+      try {
+        return JSON.parse(sessionStorage.getItem("mo.ident") || "null");
+      } catch {
+        return null;
+      }
+    }
+    function remember(v) {
+      ident = v;
+      try {
+        sessionStorage.setItem("mo.ident", JSON.stringify(v));
+      } catch {
+      }
+    }
+    function connect() {
+      if (closed) return;
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+      onStatus?.("connecting");
+      ws.addEventListener("open", () => {
+        tries = 0;
+        onStatus?.("online");
+        if (ident) send({ t: "rejoin", ...ident });
+        for (const m of queue.splice(0)) send(m);
+      });
+      ws.addEventListener("message", (ev) => {
+        let msg;
+        try {
+          msg = JSON.parse(ev.data);
+        } catch {
+          return;
+        }
+        switch (msg.t) {
+          case "joined":
+            remember({ roomId: msg.roomId, seatId: msg.seatId, secret: msg.secret });
+            break;
+          case "sync":
+            room = msg.room;
+            state2 = msg.state;
+            onRoom?.(msg.room, msg.you);
+            if (msg.state) onSync(msg.state, msg.events || [], { you: msg.you });
+            break;
+          case "chat":
+            onChat?.(msg.from, msg.text);
+            break;
+          case "kicked":
+            remember(null);
+            onKicked?.();
+            break;
+          case "error":
+            onError?.(msg.message);
+            break;
+        }
+      });
+      ws.addEventListener("close", () => {
+        if (closed) return;
+        onStatus?.("offline");
+        const wait = RETRY_MS[Math.min(tries++, RETRY_MS.length - 1)];
+        setTimeout(connect, wait);
+      });
+      ws.addEventListener("error", () => {
+        try {
+          ws.close();
+        } catch {
+        }
+      });
+    }
+    function send(msg) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
+      else queue.push(msg);
+    }
+    connect();
+    return {
+      kind: "net",
+      get state() {
+        return state2;
+      },
+      get room() {
+        return room;
+      },
+      get seatId() {
+        return ident?.seatId || null;
+      },
+      get controlled() {
+        return new Set(ident?.seatId ? [ident.seatId] : []);
+      },
+      create: (name, options) => send({ t: "create", name, options }),
+      join: (roomId, name) => send({ t: "join", roomId: String(roomId || "").toUpperCase(), name }),
+      addBot: (level) => send({ t: "addBot", level }),
+      kick: (seatId) => send({ t: "kick", seatId }),
+      setOptions: (maxTurns) => send({ t: "options", maxTurns }),
+      start: () => send({ t: "start" }),
+      act: (pid, action) => send({ t: "action", action }),
+      chat: (text) => send({ t: "chat", text }),
+      forget: () => remember(null),
+      stop() {
+        closed = true;
+        remember(null);
+        try {
+          ws?.close();
+        } catch {
+        }
+      }
+    };
+  }
+
+  // public/js/audio.js
+  var audio_exports = {};
+  __export(audio_exports, {
+    ensureAudio: () => ensureAudio,
+    isMusicOn: () => isMusicOn,
+    isSfxOn: () => isSfxOn,
+    play: () => play,
+    setMood: () => setMood,
+    startMusic: () => startMusic,
+    stats: () => stats,
+    stopMusic: () => stopMusic,
+    toggleMusic: () => toggleMusic,
+    toggleSfx: () => toggleSfx
+  });
+  var ctx = null;
+  var master;
+  var musicGain;
+  var sfxGain;
+  var musicOn = storage.get("mo.music", false);
+  var sfxOn = storage.get("mo.sfx", true);
+  var scheduler = null;
+  var nextNoteTime = 0;
+  var step = 0;
+  var mood = "menu";
+  var notesPlayed = 0;
+  var cents = (c) => Math.pow(2, c / 1200);
+  var RAST = [0, 200, 350, 500, 700, 900, 1050, 1200];
+  var HIJAZ = [0, 100, 400, 500, 700, 800, 1100, 1200];
+  var BASE = 146.83;
+  var degree = (scale, i) => {
+    const oct = Math.floor(i / 7);
+    const n = (i % 7 + 7) % 7;
+    return BASE * cents(scale[n]) * Math.pow(2, oct);
+  };
+  function ensureAudio() {
+    if (ctx) {
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.85;
+    master.connect(ctx.destination);
+    musicGain = ctx.createGain();
+    musicGain.gain.value = musicOn ? 0.34 : 0;
+    const reverb = ctx.createConvolver();
+    reverb.buffer = makeImpulse(1.6, 2.4);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.28;
+    musicGain.connect(master);
+    musicGain.connect(reverb);
+    reverb.connect(wet);
+    wet.connect(master);
+    sfxGain = ctx.createGain();
+    sfxGain.gain.value = sfxOn ? 0.55 : 0;
+    sfxGain.connect(master);
+    return ctx;
+  }
+  function makeImpulse(seconds, decay) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+  var ksCache = /* @__PURE__ */ new Map();
+  function ksBuffer(freq) {
+    const key = Math.round(freq);
+    if (ksCache.has(key)) return ksCache.get(key);
+    const sr = ctx.sampleRate;
+    const n = Math.max(2, Math.round(sr / freq));
+    const len = Math.floor(sr * 1.5);
+    const buf = ctx.createBuffer(1, len, sr);
+    const out = buf.getChannelData(0);
+    const ring = new Float32Array(n);
+    for (let i = 0; i < n; i++) ring[i] = Math.random() * 2 - 1;
+    let idx = 0, prev = 0;
+    for (let i = 0; i < len; i++) {
+      const cur = ring[idx];
+      const filtered = (cur + prev) * 0.5 * 0.9965;
+      ring[idx] = filtered;
+      prev = cur;
+      out[i] = cur * Math.exp(-i / (sr * 0.9));
+      idx = (idx + 1) % n;
+    }
+    ksCache.set(key, buf);
+    return buf;
+  }
+  function oud(freq, at, gain = 0.5, dur = 1.1) {
+    notesPlayed++;
+    const src = ctx.createBufferSource();
+    src.buffer = ksBuffer(freq);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(1e-4, at + dur);
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 2600;
+    src.connect(tone);
+    tone.connect(g);
+    g.connect(musicGain);
+    src.start(at);
+    src.stop(at + dur + 0.05);
+  }
+  function ney(freq, at, gain = 0.22, dur = 0.9) {
+    notesPlayed++;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq * 0.995, at);
+    osc.frequency.linearRampToValueAtTime(freq, at + 0.09);
+    const vib = ctx.createOscillator();
+    vib.frequency.value = 5.2;
+    const vibG = ctx.createGain();
+    vibG.gain.value = freq * 0.012;
+    vib.connect(vibG);
+    vibG.connect(osc.frequency);
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer(dur + 0.2);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = freq * 2;
+    bp.Q.value = 1.6;
+    const nG = ctx.createGain();
+    nG.gain.value = gain * 0.14;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(1e-4, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.11);
+    g.gain.setValueAtTime(gain, at + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(1e-4, at + dur);
+    osc.connect(g);
+    noise.connect(bp);
+    bp.connect(nG);
+    nG.connect(g);
+    g.connect(musicGain);
+    osc.start(at);
+    osc.stop(at + dur + 0.05);
+    vib.start(at);
+    vib.stop(at + dur + 0.05);
+    noise.start(at);
+    noise.stop(at + dur + 0.05);
+  }
+  var noiseBuf = null;
+  function noiseBuffer(seconds = 1) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    if (noiseBuf && noiseBuf.length >= len) {
+      return noiseBuf;
+    }
+    const buf = ctx.createBuffer(1, Math.max(len, ctx.sampleRate), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseBuf = buf;
+    return buf;
+  }
+  function dum(at, gain = 0.5, out) {
+    notesPlayed++;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(165, at);
+    osc.frequency.exponentialRampToValueAtTime(48, at + 0.16);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(1e-4, at + 0.26);
+    osc.connect(g);
+    g.connect(out || musicGain);
+    osc.start(at);
+    osc.stop(at + 0.3);
+  }
+  function tak(at, gain = 0.3, out) {
+    notesPlayed++;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(0.2);
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(1e-4, at + 0.09);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(out || musicGain);
+    src.start(at);
+    src.stop(at + 0.12);
+  }
+  function clap(at, gain = 0.26) {
+    for (let k = 0; k < 3; k++) {
+      const t = at + k * 0.012;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(0.2);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1500 + k * 260;
+      bp.Q.value = 1.1;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gain / (k + 1), t);
+      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.13);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(musicGain);
+      src.start(t);
+      src.stop(t + 0.16);
+    }
+  }
+  var PATTERN = ["d", ".", "t", "d", ".", "t", "d", "t", ".", "d", "t", "c"];
+  var STEP_SEC = 0.1666;
+  var MELODY_MENU = [0, 2, 3, 4, 3, 2, 0, -1, 0, 2, 4, 5, 4, 2, 1, 0];
+  var MELODY_PLAY = [0, 3, 2, 4, 3, 5, 4, 2];
+  var melodyPos = 0;
+  function scheduleStep(time) {
+    const scale = mood === "menu" ? RAST : HIJAZ;
+    const beat = step % 12;
+    const bar = Math.floor(step / 12);
+    const hit = PATTERN[beat];
+    const busy = mood === "menu" ? 1 : 0.62;
+    if (hit === "d") dum(time, 0.42 * busy);
+    else if (hit === "t") tak(time, 0.2 * busy);
+    else if (hit === "c" && mood === "menu") clap(time, 0.18);
+    if (beat % 3 === 0) {
+      const seq = mood === "menu" ? MELODY_MENU : MELODY_PLAY;
+      const note = seq[melodyPos % seq.length];
+      melodyPos++;
+      oud(degree(scale, note), time, mood === "menu" ? 0.4 : 0.24, 1.2);
+      if (beat === 0 && bar % 2 === 0) oud(degree(scale, note - 7) / 2, time, 0.22, 1.6);
+    }
+    if (beat === 9 && bar % 4 === 3) {
+      const seq = mood === "menu" ? MELODY_MENU : MELODY_PLAY;
+      ney(degree(scale, seq[(melodyPos + 2) % seq.length] + 7), time, mood === "menu" ? 0.2 : 0.12, 1.2);
+    }
+    step++;
+  }
+  function tick() {
+    if (!ctx) return;
+    while (nextNoteTime < ctx.currentTime + 0.35) {
+      scheduleStep(nextNoteTime);
+      nextNoteTime += STEP_SEC;
+    }
+  }
+  function startMusic(which = "menu") {
+    if (!ensureAudio()) return;
+    mood = which;
+    if (scheduler) return;
+    nextNoteTime = ctx.currentTime + 0.08;
+    step = 0;
+    scheduler = setInterval(tick, 90);
+  }
+  function setMood(which) {
+    mood = which;
+  }
+  function stopMusic() {
+    if (scheduler) {
+      clearInterval(scheduler);
+      scheduler = null;
+    }
+  }
+  var sfx = {
+    dice() {
+      const at = ctx.currentTime;
+      for (let k = 0; k < 7; k++) tak(at + k * 0.045 + Math.random() * 0.012, 0.16, sfxGain);
+      dum(at + 0.34, 0.3, sfxGain);
+    },
+    step() {
+      tak(ctx.currentTime, 0.1, sfxGain);
+    },
+    buy() {
+      const at = ctx.currentTime;
+      [0, 2, 4].forEach((d, k) => pling(degree(RAST, d) * 2, at + k * 0.08, 0.24));
+    },
+    coin() {
+      const at = ctx.currentTime;
+      pling(1180, at, 0.18, 0.22);
+      pling(1560, at + 0.06, 0.14, 0.2);
+    },
+    rent() {
+      const at = ctx.currentTime;
+      pling(520, at, 0.2, 0.3);
+      pling(392, at + 0.1, 0.18, 0.34);
+    },
+    build() {
+      const at = ctx.currentTime;
+      dum(at, 0.34, sfxGain);
+      tak(at + 0.1, 0.22, sfxGain);
+    },
+    jail() {
+      const at = ctx.currentTime;
+      dum(at, 0.5, sfxGain);
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(320, at);
+      osc.frequency.exponentialRampToValueAtTime(70, at + 0.7);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.14, at);
+      g.gain.exponentialRampToValueAtTime(1e-4, at + 0.75);
+      osc.connect(g);
+      g.connect(sfxGain);
+      osc.start(at);
+      osc.stop(at + 0.8);
+    },
+    card() {
+      const at = ctx.currentTime;
+      tak(at, 0.24, sfxGain);
+      pling(880, at + 0.05, 0.16, 0.18);
+    },
+    bankrupt() {
+      const at = ctx.currentTime;
+      [4, 2, 0, -2].forEach((d, k) => {
+        const o = ctx.createOscillator();
+        o.type = "triangle";
+        o.frequency.value = degree(HIJAZ, d);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(1e-4, at + k * 0.18);
+        g.gain.exponentialRampToValueAtTime(0.2, at + k * 0.18 + 0.05);
+        g.gain.exponentialRampToValueAtTime(1e-4, at + k * 0.18 + 0.5);
+        o.connect(g);
+        g.connect(sfxGain);
+        o.start(at + k * 0.18);
+        o.stop(at + k * 0.18 + 0.55);
+      });
+    },
+    win() {
+      const at = ctx.currentTime;
+      [0, 2, 4, 5, 7].forEach((d, k) => {
+        oudTo(degree(RAST, d), at + k * 0.14, sfxGain);
+      });
+      for (let k = 0; k < 6; k++) dum(at + 0.1 + k * 0.16, 0.34, sfxGain);
+      clap(at + 0.5, 0.3);
+      clap(at + 0.9, 0.3);
+    },
+    error() {
+      pling(220, ctx.currentTime, 0.16, 0.3);
+    },
+    click() {
+      tak(ctx.currentTime, 0.13, sfxGain);
+    }
+  };
+  function pling(freq, at, dur = 0.2, gain = 0.25) {
+    notesPlayed++;
+    const o = ctx.createOscillator();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(freq, at);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(1e-4, at + dur);
+    o.connect(g);
+    g.connect(sfxGain);
+    o.start(at);
+    o.stop(at + dur + 0.02);
+  }
+  function oudTo(freq, at, out) {
+    const src = ctx.createBufferSource();
+    src.buffer = ksBuffer(freq);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.5, at);
+    g.gain.exponentialRampToValueAtTime(1e-4, at + 1);
+    src.connect(g);
+    g.connect(out);
+    src.start(at);
+    src.stop(at + 1.05);
+  }
+  function play(name) {
+    if (!sfxOn) return;
+    if (!ensureAudio()) return;
+    try {
+      sfx[name]?.();
+    } catch {
+    }
+  }
+  function toggleMusic(on) {
+    musicOn = on ?? !musicOn;
+    storage.set("mo.music", musicOn);
+    if (musicOn) {
+      ensureAudio();
+      startMusic(mood);
+      musicGain?.gain.setTargetAtTime(0.34, ctx.currentTime, 0.3);
+    } else if (musicGain) {
+      musicGain.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+    }
+    return musicOn;
+  }
+  function toggleSfx(on) {
+    sfxOn = on ?? !sfxOn;
+    storage.set("mo.sfx", sfxOn);
+    if (sfxGain) sfxGain.gain.value = sfxOn ? 0.55 : 0;
+    return sfxOn;
+  }
+  var stats = () => ({
+    ready: !!ctx,
+    state: ctx?.state || "none",
+    steps: step,
+    notes: notesPlayed,
+    music: musicOn,
+    sfx: sfxOn,
+    mood
+  });
+  var isMusicOn = () => musicOn;
+  var isSfxOn = () => sfxOn;
+
+  // public/js/fx.js
+  var cvs;
+  var ctx2;
+  var parts = [];
+  var raf = null;
+  function initFx(canvas) {
+    cvs = canvas;
+    ctx2 = cvs.getContext("2d");
+    resize();
+    addEventListener("resize", resize);
+  }
+  function resize() {
+    if (!cvs) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cvs.width = innerWidth * dpr;
+    cvs.height = innerHeight * dpr;
+    cvs.style.width = innerWidth + "px";
+    cvs.style.height = innerHeight + "px";
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function loop() {
+    raf = null;
+    ctx2.clearRect(0, 0, innerWidth, innerHeight);
+    const alive = [];
+    for (const p of parts) {
+      p.vy += p.g;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.995;
+      p.life -= 1;
+      p.rot += p.spin;
+      if (p.life <= 0 || p.y > innerHeight + 60) continue;
+      ctx2.save();
+      ctx2.globalAlpha = Math.min(1, p.life / 26);
+      ctx2.translate(p.x, p.y);
+      ctx2.rotate(p.rot);
+      if (p.kind === "coin") {
+        const w = p.size * Math.abs(Math.cos(p.rot * 1.6)) + 2;
+        ctx2.fillStyle = p.color;
+        ctx2.beginPath();
+        ctx2.ellipse(0, 0, w, p.size, 0, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.strokeStyle = "rgba(120,80,10,.8)";
+        ctx2.lineWidth = 1;
+        ctx2.stroke();
+      } else {
+        ctx2.fillStyle = p.color;
+        ctx2.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      }
+      ctx2.restore();
+      alive.push(p);
+    }
+    parts = alive;
+    if (parts.length) raf = requestAnimationFrame(loop);
+  }
+  var start = () => {
+    if (!raf) raf = requestAnimationFrame(loop);
+  };
+  var GOLDS = ["#f6d365", "#e6b422", "#fff6d8", "#c99a12", "#ffe9a8"];
+  function coinBurst(x, y, count = 14) {
+    if (!ctx2) return;
+    for (let i = 0; i < count; i++) {
+      parts.push({
+        kind: "coin",
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -Math.random() * 7 - 2.5,
+        g: 0.32,
+        size: 4 + Math.random() * 4,
+        color: GOLDS[i % GOLDS.length],
+        rot: Math.random() * 6,
+        spin: (Math.random() - 0.5) * 0.4,
+        life: 70 + Math.random() * 40
+      });
+    }
+    start();
+  }
+  function confetti(count = 120) {
+    if (!ctx2) return;
+    for (let i = 0; i < count; i++) {
+      parts.push({
+        kind: "strip",
+        x: Math.random() * innerWidth,
+        y: -20 - Math.random() * 200,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: 1.6 + Math.random() * 2.6,
+        g: 0.035,
+        size: 8 + Math.random() * 9,
+        color: GOLDS[i % GOLDS.length],
+        rot: Math.random() * 6,
+        spin: (Math.random() - 0.5) * 0.32,
+        life: 220 + Math.random() * 120
+      });
+    }
+    start();
+  }
+  function centerOf(node) {
+    if (!node) return { x: innerWidth / 2, y: innerHeight / 2 };
+    const r = node.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function clearFx() {
+    parts = [];
+    if (ctx2) ctx2.clearRect(0, 0, innerWidth, innerHeight);
+  }
+
+  // public/js/main.js
+  var STANDALONE = true;
+  var session = null;
+  var state = null;
+  var localSeats = defaultSeats();
+  var netStatus = "offline";
+  var anim = Promise.resolve();
+  var board = $("#board");
+  var face = $("#board-face");
+  var pawnLayer = $("#pawn-layer");
+  function boot() {
+    window.__audio = audio_exports;
+    buildBoard(face, (i) => openDeed(state || { props: {}, players: [] }, i));
+    $("#center-art").innerHTML = CORNER_MEDALLION + icon("khanjar");
+    $("#title-deco").innerHTML = CORNER_MEDALLION;
+    buildDice($("#dice-tray"));
+    showDice($("#dice-tray"), [1, 1]);
+    initFx($("#fx"));
+    initUI({
+      onAction: (pid, action) => {
+        play("click");
+        session?.act(pid, action);
+      },
+      getControlled: () => session?.controlled || /* @__PURE__ */ new Set()
+    });
+    wireMenus();
+    wireGameChrome();
+    refreshSoundButtons();
+    renderLocalSeats();
+    const stage = $("#stage");
+    let fitTimer = null;
+    const refit = () => {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(() => fitBoard(stage, board), 60);
+    };
+    if ("ResizeObserver" in window) new ResizeObserver(refit).observe(stage);
+    addEventListener("resize", refit);
+    addEventListener("orientationchange", refit);
+    fitBoard(stage, board);
+    if (STANDALONE) {
+      $("#btn-play-online").hidden = true;
+      $("#game-sub").textContent = "نسخة تجريبية بملف واحد — العب ضد الكمبيوتر أو مرّر الجهاز بين اللاعبين";
+      return;
+    }
+    let ident = null;
+    try {
+      ident = JSON.parse(sessionStorage.getItem("mo.ident") || "null");
+    } catch {
+    }
+    if (ident?.roomId) {
+      toast("جارٍ استعادة جلستك…");
+      startNet(() => {
+      });
+      return;
+    }
+    const invite = new URLSearchParams(location.search).get("room");
+    if (invite) {
+      showScreen("screen-online");
+      $("#room-code").value = invite.toUpperCase();
+    }
+  }
+  function defaultSeats() {
+    return [
+      { id: "p0", name: "أنت", token: "khanjar", isBot: false, botLevel: "normal" },
+      { id: "p1", name: "سالم", token: "dallah", isBot: true, botLevel: "normal" },
+      { id: "p2", name: "مريم", token: "ghanjah", isBot: true, botLevel: "easy" }
+    ];
+  }
+  function wireMenus() {
+    $("#btn-play-local").onclick = () => {
+      play("click");
+      showScreen("screen-local");
+    };
+    $("#btn-play-online").onclick = () => {
+      play("click");
+      showScreen("screen-online");
+    };
+    $("#btn-rules").onclick = () => openRules();
+    $("#btn-rules-2").onclick = () => openRules();
+    for (const b of $$("[data-back]")) b.onclick = () => {
+      leaveRoom(false);
+      showScreen("screen-title");
+    };
+    $("#btn-music").onclick = () => {
+      toggleMusic();
+      refreshSoundButtons();
+    };
+    $("#btn-sfx").onclick = () => {
+      toggleSfx();
+      play("click");
+      refreshSoundButtons();
+    };
+    $("#btn-music-2").onclick = () => {
+      toggleMusic();
+      refreshSoundButtons();
+    };
+    $("#btn-sfx-2").onclick = () => {
+      toggleSfx();
+      play("click");
+      refreshSoundButtons();
+    };
+    $("#btn-add-seat").onclick = () => {
+      if (localSeats.length >= 6) return toast("الحد الأقصى ستة لاعبين", "bad");
+      const used = new Set(localSeats.map((s) => s.token));
+      const tok = TOKENS.find((t) => !used.has(t.id)) || TOKENS[0];
+      localSeats.push({
+        id: `p${localSeats.length}`,
+        name: `لاعب ${num(localSeats.length + 1)}`,
+        token: tok.id,
+        isBot: true,
+        botLevel: "normal"
+      });
+      renderLocalSeats();
+    };
+    $("#btn-start-local").onclick = startLocal;
+    $("#btn-create-room").onclick = () => {
+      const name = $("#host-name").value.trim() || "المضيف";
+      startNet((net) => net.create(name, { maxTurns: +$("#host-length").value || 0 }));
+    };
+    $("#btn-join-room").onclick = () => {
+      const code = $("#room-code").value.trim().toUpperCase();
+      if (code.length !== 6) return toast("رمز الغرفة ستة حروف", "bad");
+      const name = $("#guest-name").value.trim() || "لاعب";
+      startNet((net) => net.join(code, name));
+    };
+    $("#btn-leave-room").onclick = () => {
+      leaveRoom(true);
+      showScreen("screen-title");
+    };
+    $("#btn-start-online").onclick = () => session?.start?.();
+    $("#btn-copy-code").onclick = async () => {
+      const url = `${location.origin}${location.pathname}?room=${$("#lobby-code").textContent.trim()}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast("نُسخ رابط الدعوة", "good");
+      } catch {
+        toast(url);
+      }
+    };
+    for (const b of $$("[data-bot]")) b.onclick = () => session?.addBot?.(b.dataset.bot);
+  }
+  function refreshSoundButtons() {
+    for (const id of ["#btn-music", "#btn-music-2"]) $(id).setAttribute("aria-pressed", String(isMusicOn()));
+    for (const id of ["#btn-sfx", "#btn-sfx-2"]) $(id).setAttribute("aria-pressed", String(isSfxOn()));
+  }
+  function wireGameChrome() {
+    $("#btn-quit").onclick = () => {
+      if (!confirm("مغادرة المباراة الحالية؟")) return;
+      endSession();
+      showScreen("screen-title");
+    };
+    $("#btn-tilt").onclick = () => {
+      board.classList.toggle("flat");
+      storage.set("mo.flat", board.classList.contains("flat"));
+      setTimeout(() => fitBoard($("#stage"), board), 580);
+    };
+    if (storage.get("mo.flat", false)) board.classList.add("flat");
+    for (const tab of $$(".tab")) {
+      tab.onclick = () => {
+        for (const t of $$(".tab")) t.classList.toggle("active", t === tab);
+        for (const p of $$(".tab-panel")) p.classList.toggle("active", p.id === `panel-${tab.dataset.tab}`);
+      };
+    }
+    $("#chat-form").onsubmit = (e) => {
+      e.preventDefault();
+      const input = $("#chat-input");
+      const text = input.value.trim();
+      if (text) session?.chat?.(text);
+      input.value = "";
+    };
+  }
+  function renderLocalSeats() {
+    const box = $("#local-seats");
+    box.innerHTML = "";
+    localSeats.forEach((seat, k) => {
+      const tok = TOKENS.find((t) => t.id === seat.token) || TOKENS[0];
+      const row = el("div", "seat-row");
+      row.style.setProperty("--pc", tok.color);
+      row.innerHTML = `
+      <button class="seat-token" title="غيّر القطعة">${icon(tokenIcon(seat.token))}</button>
+      <input type="text" maxlength="16" value="${esc(seat.name)}">
+      <select>
+        <option value="human">إنسان</option>
+        <option value="easy">آلي — سهل</option>
+        <option value="normal">آلي — متوسط</option>
+        <option value="hard">آلي — صعب</option>
+      </select>
+      ${k > 1 ? '<button class="seat-remove" title="حذف">✕</button>' : "<span></span>"}`;
+      row.querySelector("select").value = seat.isBot ? seat.botLevel : "human";
+      row.querySelector("select").onchange = (e) => {
+        const v = e.target.value;
+        seat.isBot = v !== "human";
+        if (seat.isBot) seat.botLevel = v;
+      };
+      row.querySelector("input").oninput = (e) => {
+        seat.name = e.target.value;
+      };
+      row.querySelector(".seat-token").onclick = () => {
+        const used = new Set(localSeats.map((s) => s.token));
+        const free = TOKENS.filter((t) => !used.has(t.id) || t.id === seat.token);
+        const idx = free.findIndex((t) => t.id === seat.token);
+        seat.token = free[(idx + 1) % free.length].id;
+        renderLocalSeats();
+      };
+      row.querySelector(".seat-remove")?.addEventListener("click", () => {
+        localSeats.splice(k, 1);
+        renderLocalSeats();
+      });
+      box.appendChild(row);
+    });
+  }
+  function startLocal() {
+    ensureAudio();
+    if (localSeats.length < 2) return toast("يلزم لاعبان على الأقل", "bad");
+    endSession();
+    const seats = localSeats.map((s, k) => ({ ...s, id: `p${k}`, name: s.name.trim() || `لاعب ${k + 1}` }));
+    session = createLocalSession({
+      seats,
+      maxTurns: +$("#local-length").value || 0,
+      onSync: handleSync,
+      onError: (msg) => {
+        toast(msg, "bad");
+        play("error");
+      }
+    });
+    enterGame();
+  }
+  function startNet(action) {
+    ensureAudio();
+    endSession();
+    const net = createNetSession({
+      onSync: handleSync,
+      onRoom: renderLobby,
+      onError: (msg) => {
+        toast(msg, "bad");
+        play("error");
+      },
+      onChat: (from, text) => {
+        $("#tab-chat").hidden = false;
+        const li = el("li", "", `<b>${esc(from)}:</b> ${esc(text)}`);
+        $("#chat-log").appendChild(li);
+        $("#chat-log").parentElement.scrollTop = 1e9;
+      },
+      onKicked: () => {
+        toast("أُخرجت من الغرفة", "bad");
+        endSession();
+        showScreen("screen-title");
+      },
+      onStatus: (s) => {
+        netStatus = s;
+        if (s === "offline") toast("انقطع الاتصال — تجري إعادة المحاولة…", "bad");
+      }
+    });
+    session = net;
+    action(net);
+  }
+  function renderLobby(room, you) {
+    if (!room) return;
+    if (room.started) return;
+    showScreen("screen-lobby");
+    $("#lobby-code").textContent = room.id;
+    const isHost = room.hostId === you;
+    $("#lobby-host-tools").hidden = !isHost;
+    $("#btn-start-online").hidden = !isHost;
+    $("#btn-start-online").disabled = room.seats.length < 2;
+    $("#lobby-hint").textContent = isHost ? room.seats.length < 2 ? "أضف لاعبًا آليًا أو انتظر انضمام صديق." : "جاهز — اضغط «ابدأ المباراة»." : "بانتظار أن يبدأ المضيف المباراة…";
+    const box = $("#lobby-seats");
+    box.innerHTML = "";
+    for (const seat of room.seats) {
+      const tok = TOKENS.find((t) => t.id === seat.token) || TOKENS[0];
+      const row = el("div", `seat-row${seat.id === room.hostId ? " host-seat" : ""}`);
+      row.style.setProperty("--pc", tok.color);
+      row.innerHTML = `
+      <span class="seat-token">${icon(tokenIcon(seat.token))}</span>
+      <span class="pname">${esc(seat.name)} ${seat.id === you ? '<span class="seat-badge">أنت</span>' : ""}
+        ${seat.isBot ? `<span class="seat-badge">آلي ${{ easy: "سهل", normal: "متوسط", hard: "صعب" }[seat.botLevel] || ""}</span>` : ""}
+        ${seat.id === room.hostId ? '<span class="seat-badge">المضيف</span>' : ""}</span>
+      <span class="who">${seat.connected ? "متصل" : "منقطع"}</span>
+      ${isHost && seat.id !== room.hostId ? '<button class="seat-remove">✕</button>' : "<span></span>"}`;
+      row.querySelector(".seat-remove")?.addEventListener("click", () => session?.kick?.(seat.id));
+      box.appendChild(row);
+    }
+  }
+  function leaveRoom(hard) {
+    if (session?.kind === "net") {
+      if (hard) session.forget();
+      session.stop();
+      session = null;
+    }
+  }
+  function endSession() {
+    session?.stop?.();
+    session = null;
+    state = null;
+    clearFx();
+    closeModal();
+  }
+  function enterGame() {
+    resetLog();
+    $("#chat-log").innerHTML = "";
+    $("#tab-chat").hidden = session?.kind !== "net";
+    showScreen("screen-game");
+    setMood("play");
+    if (isMusicOn()) startMusic("play");
+    requestAnimationFrame(() => fitBoard($("#stage"), board));
+  }
+  function handleSync(next, events = [], meta = {}) {
+    const first = !state || next.turnCount < state.turnCount || events.some((e) => e.type === "gameStart");
+    state = next;
+    window.__state = next;
+    if ($("#screen-game").classList.contains("show") === false) enterGame();
+    paintCells(face, state, state.players);
+    renderPlayers(state);
+    renderLog(state);
+    renderAssets(state);
+    updateBanner();
+    if (first) {
+      syncPawns(pawnLayer, state);
+      showDice($("#dice-tray"), state.dice || [1, 1]);
+    }
+    queueEvents(events);
+  }
+  function updateBanner() {
+    const banner = $("#turn-banner");
+    if (!state) return;
+    if (state.phase === "ended") {
+      banner.textContent = "انتهت المباراة";
+      return;
+    }
+    const p = currentPlayer(state);
+    const mine = session?.controlled || /* @__PURE__ */ new Set();
+    const debt = state.debts?.[0];
+    if (debt) {
+      const d = playerById(state, debt.pid);
+      banner.textContent = `${d.name} عليه ${money(debt.amount)} — تدبير أو إفلاس`;
+    } else if (state.phase === "auction") {
+      banner.textContent = `مزاد على ${square(state.auction.index).name}`;
+    } else {
+      banner.textContent = mine.has(p.id) ? `دورك يا ${p.name}` : `دور ${p.name}${p.isBot ? " (آلي)" : ""}`;
+    }
+    $("#center-sub").textContent = state.phase === "roll" ? "ارمِ النرد" : state.phase === "buy" ? "عقار معروض" : state.phase === "auction" ? "مزاد جارٍ" : state.phase === "ended" ? "انتهت" : "أكمل دورك";
+  }
+  function queueEvents(events) {
+    if (events.length) $("#action-bar").classList.add("busy");
+    anim = anim.then(() => runEvents(events)).catch(() => {
+    });
+  }
+  async function runEvents(events) {
+    for (const ev of events) {
+      switch (ev.type) {
+        case "dice": {
+          showDice($("#dice-tray"), null, true);
+          play("dice");
+          await sleep(520);
+          showDice($("#dice-tray"), ev.dice);
+          await sleep(140);
+          break;
+        }
+        case "move": {
+          await animateMove(ev);
+          break;
+        }
+        case "land":
+          highlightCell(face, ev.index);
+          break;
+        case "money": {
+          popMoney(ev.pid, ev.delta);
+          if (ev.delta > 0) {
+            play("coin");
+            const card = document.querySelector(`.pcard[data-p="${ev.pid}"]`);
+            const c = centerOf(card);
+            coinBurst(c.x, c.y, Math.min(18, 6 + Math.floor(ev.delta / 60)));
+          }
+          break;
+        }
+        case "rent":
+          play("rent");
+          break;
+        case "buy":
+          play("buy");
+          paintCells(face, state, state.players);
+          break;
+        case "build":
+          play("build");
+          paintCells(face, state, state.players);
+          break;
+        case "card":
+          play("card");
+          flashCard(ev.deck, ev.text);
+          await sleep(900);
+          break;
+        case "jail":
+          play("jail");
+          break;
+        case "auctionStart":
+          toast(`مزاد على ${square(ev.index).name}`);
+          break;
+        case "auctionEnd":
+          if (ev.winner) toast(`${playerById(state, ev.winner)?.name} فاز بالمزاد بـ ${money(ev.amount)}`, "good");
+          break;
+        case "bankrupt":
+          play("bankrupt");
+          toast(`${playerById(state, ev.pid)?.name} أفلس!`, "bad");
+          await sleep(500);
+          break;
+        case "tradeResult":
+          if (ev.accepted) toast("تمت المقايضة", "good");
+          break;
+        case "win":
+          play("win");
+          confetti(150);
+          setTimeout(() => confetti(90), 700);
+          await sleep(600);
+          break;
+      }
+    }
+    $("#action-bar").classList.remove("busy");
+    if (!state) return;
+    syncPawns(pawnLayer, state);
+    paintCells(face, state, state.players);
+    renderPlayers(state);
+    renderActions(state);
+    renderAssets(state);
+    updateBanner();
+    syncModals(state);
+    if (state.phase === "ended") {
+      openEnd(state, () => session?.kind === "net" ? showScreen("screen-title") : startLocal(), () => {
+        endSession();
+        showScreen("screen-title");
+      });
+    }
+  }
+  async function animateMove(ev) {
+    const el2 = pawnLayer.querySelector(`.pawn[data-p="${ev.pid}"]`);
+    if (!el2) return;
+    const place = (idx) => {
+      const c = pawnAnchor(idx);
+      el2.style.left = `${c.left}%`;
+      el2.style.top = `${c.top}%`;
+    };
+    if (ev.direct || ev.to === ev.from) {
+      place(ev.to);
+      await sleep(240);
+      return;
+    }
+    let steps = (ev.to - ev.from + 40) % 40;
+    if (steps > 12) {
+      place(ev.to);
+      await sleep(280);
+      return;
+    }
+    let cur = ev.from;
+    for (let s = 0; s < steps; s++) {
+      cur = (cur + 1) % 40;
+      place(cur);
+      hopPawn(pawnLayer, ev.pid);
+      play("step");
+      await sleep(115);
+    }
+  }
+  boot();
+})();
+
+</script>
+<noscript><p style="padding:2rem;text-align:center">هذه اللعبة تحتاج تفعيل JavaScript.</p></noscript>
+</body>
+</html>

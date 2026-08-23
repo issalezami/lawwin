@@ -19,6 +19,10 @@ import { initFx, coinBurst, confetti, centerOf, clearFx } from './fx.js';
 
 /* ═══ الحالة العامة للتطبيق ═══ */
 
+// النسخة المستقلة (ملف HTML واحد) لا خادم لها، فيُخفى مسار اللعب أونلاين.
+// esbuild يستبدل هذا المعرّف بـ true عند البناء؛ وفي النسخة المخدومة يبقى غير معرَّف.
+const STANDALONE = typeof __STANDALONE__ !== 'undefined' && __STANDALONE__;
+
 let session = null;
 let state = null;
 let localSeats = defaultSeats();
@@ -57,6 +61,12 @@ function boot() {
   addEventListener('resize', refit);
   addEventListener('orientationchange', refit);
   fitBoard(stage, board);
+
+  if (STANDALONE) {
+    $('#btn-play-online').hidden = true;
+    $('#game-sub').textContent = 'نسخة تجريبية بملف واحد — العب ضد الكمبيوتر أو مرّر الجهاز بين اللاعبين';
+    return;
+  }
 
   // جلسة أونلاين سابقة في نفس التبويب: أعد الاتصال تلقائيًا بعد تحديث الصفحة
   let ident = null;
