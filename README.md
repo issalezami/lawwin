@@ -58,6 +58,37 @@ Any static host works. Fastest options:
 - الخطوط: Google Fonts (Baloo Bhaijaan 2 / Tajawal / Space Mono) — يتطلب اتصال إنترنت لتحميلها
   Fonts loaded from Google Fonts — requires internet access to fetch them
 
+## 🏰 كاسِر القِلاع / Castle Busters
+
+لعبة هدم فيزيائية في ملف واحد — `castle-busters.html` — بنفس روح المشروع: بلا مكتبات، بلا صور، بلا خطوة بناء.
+A single-file physics demolition game — `castle-busters.html` — in the same spirit: no libraries, no assets, no build step.
+
+![castle busters](castle-busters.png)
+
+اسحب المنجنيق للخلف وأفلت، فتنهار القلعة على حرّاسها.
+Pull the trebuchet back, let go, and drop the castle on the guards inside.
+
+- **محرّك فيزياء أجسام صلبة مكتوب من الصفر**: كشف تصادم SAT، قصّ أوجه التماس، حلّ دفعات متسلسل ببدء دافئ واحتكاك كولوم وتصحيح Baumgarte ونوم الأجسام
+  Hand-rolled rigid-body engine: SAT collision detection, incident-face clipping, sequential-impulse solver with warm starting, Coulomb friction, Baumgarte correction and body sleeping
+- **مواد تتصرّف بطبعها**: الخشب يتشظّى، الزجاج ينثر، الحجر عنيد، الحديد لا يُكسر، وبراميل الـ TNT تُشعل جيرانها في سلسلة
+  Materials with character: wood splinters, glass shatters, stone resists, metal never breaks, and TNT chains into its neighbours
+- **٤ أنواع قذائف** لكلٍّ قدرة أثناء الطيران: صخرة، قنبلة تُفجَّر عند الطلب، ثلاثية تنشطر، وسنديدة تنقضّ
+  4 projectiles with in-flight abilities: boulder, detonate-on-demand bomb, splitting triple, and a slamming heavy
+- **١٠ مراحل** مصمّمة يدويًا مع نجوم وأفضل نتيجة محفوظة محليًا
+  10 hand-built levels with stars and best scores saved locally
+- **صوت مُولَّد بالكامل** عبر Web Audio — لا ملفات صوتية
+  Fully procedural Web Audio sound — not a single audio file
+- **عربي/إنجليزي** مع RTL كامل، وتحكّم باللمس والفأرة ولوحة المفاتيح
+  Arabic/English with full RTL, plus touch, mouse and keyboard controls
+
+```bash
+open castle-busters.html      # macOS
+xdg-open castle-busters.html  # Linux
+```
+
+يُنشر مثل الصفحة الرئيسية تمامًا: ارفع الملف على أي استضافة ثابتة.
+Deploys exactly like the main page — drop the file on any static host.
+
 ## الرخصة / License
 
 استخدم الكود كما تشاء لمشاريعك الشخصية أو التجارية.
